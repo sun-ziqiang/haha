@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>我的收藏 - 邻鲜优选</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body {
+    background: #dcdcdc;
+    font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    padding: 20px 0;
+  }
+  .phone {
+    width: 375px;
+    min-height: 667px;
+    background: #f5f5f5;
+    border-radius: 20px;
+    overflow: hidden;
+    box-shadow: 0 12px 40px rgba(0,0,0,0.25);
+    position: relative;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* 顶部导航栏 */
+  .navbar {
+    height: 44px;
+    background: #07c160;
+    color: #fff;
+    display: flex;
+    align-items: center;
+    position: relative;
+    flex-shrink: 0;
+  }
+  .navbar .back {
+    position: absolute;
+    left: 12px;
+    width: 30px; height: 30px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+  }
+  .navbar .back svg { width: 22px; height: 22px; }
+  .navbar .title { font-size: 17px; font-weight: 600; margin: 0 auto; }
+
+  /* 收藏列表 */
+  .fav-list {
+    flex: 1;
+    padding: 10px 12px 20px;
+    overflow-y: auto;
+  }
+  .fav-item {
+    background: #fff;
+    border-radius: 10px;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+    margin-bottom: 10px;
+    padding: 12px;
+    display: flex;
+    align-items: center;
+    position: relative;
+    transition: opacity .3s, transform .3s, height .3s, margin .3s, padding .3s;
+    overflow: hidden;
+  }
+  .fav-item.removing {
+    opacity: 0;
+    transform: translateX(100%);
+    height: 0 !important;
+    margin-bottom: 0;
+    padding-top: 0;
+    padding-bottom: 0;
+  }
+  .fav-thumb {
+    width: 72px; height: 72px;
+    border-radius: 8px;
+    flex-shrink: 0;
+  }
+  .thumb-1 { background: linear-gradient(135deg, #ffb3b3 0%, #ff6b6b 100%); }
+  .thumb-2 { background: linear-gradient(135deg, #ffd86b 0%, #ff9d3d 100%); }
+  .thumb-3 { background: linear-gradient(135deg, #d86bff 0%, #8e44ad 100%); }
+  .thumb-4 { background: linear-gradient(135deg, #6bc5ff 0%, #1976d2 100%); }
+
+  .fav-info {
+    flex: 1;
+    margin-left: 12px;
+    min-width: 0;
+  }
+  .fav-title {
+    font-size: 14px;
+    color: #333;
+    line-height: 1.4;
+    margin-bottom: 6px;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .fav-price {
+    font-size: 16px;
+    color: #ff4444;
+    font-weight: 600;
+  }
+  .fav-actions {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 8px;
+    margin-left: 10px;
+    flex-shrink: 0;
+  }
+  .star-btn {
+    width: 30px; height: 30px;
+    border: none;
+    background: none;
+    cursor: pointer;
+    font-size: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: transform .15s;
+  }
+  .star-btn:active { transform: scale(0.8); }
+  .star-btn .star { color: #ffc107; }
+
+  .btn-buy {
+    height: 30px;
+    padding: 0 14px;
+    border-radius: 15px;
+    background: #07c160;
+    color: #fff;
+    border: none;
+    font-size: 12px;
+    cursor: pointer;
+    font-weight: 500;
+    transition: opacity .2s;
+  }
+  .btn-buy:active { opacity: 0.8; }
+
+  /* 空状态 */
+  .empty-state {
+    text-align: center;
+    padding: 100px 20px;
+    color: #999;
+    display: none;
+  }
+  .empty-state .icon {
+    font-size: 60px;
+    margin-bottom: 16px;
+    opacity: 0.4;
+  }
+  .empty-state .text {
+    font-size: 14px;
+    margin-bottom: 20px;
+  }
+  .empty-state .go-link {
+    display: inline-block;
+    padding: 8px 24px;
+    background: #07c160;
+    color: #fff;
+    border-radius: 20px;
+    font-size: 13px;
+    text-decoration: none;
+  }
+
+  /* 二次确认浮层 */
+  .mask {
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: rgba(0,0,0,0.5);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 998;
+  }
+  .mask.show { display: flex; }
+  .dialog {
+    width: 280px;
+    background: #fff;
+    border-radius: 14px;
+    overflow: hidden;
+    animation: pop .2s ease;
+  }
+  @keyframes pop {
+    from { transform: scale(0.85); opacity: 0; }
+    to { transform: scale(1); opacity: 1; }
+  }
+  .dialog-title {
+    text-align: center;
+    font-size: 16px;
+    font-weight: 600;
+    color: #333;
+    padding: 22px 20px 10px;
+  }
+  .dialog-desc {
+    text-align: center;
+    font-size: 14px;
+    color: #888;
+    padding: 0 20px 22px;
+    line-height: 1.5;
+  }
+  .dialog-btns {
+    display: flex;
+    border-top: 1px solid #f0f0f0;
+  }
+  .dialog-btn {
+    flex: 1;
+    height: 46px;
+    border: none;
+    background: #fff;
+    font-size: 15px;
+    cursor: pointer;
+    transition: background .2s;
+  }
+  .dialog-btn:active { background: #f5f5f5; }
+  .dialog-btn.cancel { color: #999; border-right: 1px solid #f0f0f0; }
+  .dialog-btn.confirm { color: #ff4444; font-weight: 600; }
+
+  /* toast */
+  .toast {
+    position: fixed;
+    top: 50%; left: 50%;
+    transform: translate(-50%,-50%);
+    background: rgba(0,0,0,0.75);
+    color: #fff;
+    padding: 12px 24px;
+    border-radius: 8px;
+    font-size: 14px;
+    z-index: 999;
+    display: none;
+    max-width: 260px;
+    text-align: center;
+  }
+  .toast.show { display: block; }
+</style>
+</head>
+<body>
+<div class="phone">
+  <!-- 顶部导航栏 -->
+  <div class="navbar">
+    <div class="back" onclick="history.back()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+        <polyline points="15 18 9 12 15 6"/>
+      </svg>
+    </div>
+    <div class="title">我的收藏</div>
+  </div>
+
+  <!-- 收藏列表 -->
+  <div class="fav-list" id="favList">
+
+    <div class="fav-item">
+      <div class="fav-thumb thumb-1"></div>
+      <div class="fav-info">
+        <div class="fav-title">新疆阿克苏冰糖心苹果 新鲜水果 5斤装</div>
+        <div class="fav-price">¥29.90</div>
+      </div>
+      <div class="fav-actions">
+        <button class="star-btn" onclick="openDialog(this)"><span class="star">★</span></button>
+        <button class="btn-buy" onclick="showToast('去购买：新疆阿克苏苹果')">去购买</button>
+      </div>
+    </div>
+
+    <div class="fav-item">
+      <div class="fav-thumb thumb-2"></div>
+      <div class="fav-info">
+        <div class="fav-title">海南金钻凤梨 单果约1.2kg 免切即食</div>
+        <div class="fav-price">¥39.90</div>
+      </div>
+      <div class="fav-actions">
+        <button class="star-btn" onclick="openDialog(this)"><span class="star">★</span></button>
+        <button class="btn-buy" onclick="showToast('去购买：海南金钻凤梨')">去购买</button>
+      </div>
+    </div>
+
+    <div class="fav-item">
+      <div class="fav-thumb thumb-3"></div>
+      <div class="fav-info">
+        <div class="fav-title">智利进口车厘子 2J级 2斤装 顺丰冷链</div>
+        <div class="fav-price">¥99.90</div>
+      </div>
+      <div class="fav-actions">
+        <button class="star-btn" onclick="openDialog(this)"><span class="star">★</span></button>
+        <button class="btn-buy" onclick="showToast('去购买：智利车厘子')">去购买</button>
+      </div>
+    </div>
+
+    <div class="fav-item">
+      <div class="fav-thumb thumb-4"></div>
+      <div class="fav-info">
+        <div class="fav-title">云南蓝莓 125g/盒 新鲜采摘 当季水果</div>
+        <div class="fav-price">¥15.90</div>
+      </div>
+      <div class="fav-actions">
+        <button class="star-btn" onclick="openDialog(this)"><span class="star">★</span></button>
+        <button class="btn-buy" onclick="showToast('去购买：云南蓝莓')">去购买</button>
+      </div>
+    </div>
+
+    <!-- 空状态 -->
+    <div class="empty-state" id="emptyState">
+      <div class="icon">⭐</div>
+      <div class="text">暂无收藏商品，去逛逛吧</div>
+      <a class="go-link" href="home.html">去逛逛</a>
+    </div>
+  </div>
+</div>
+
+<!-- 二次确认浮层 -->
+<div class="mask" id="mask">
+  <div class="dialog">
+    <div class="dialog-title">取消收藏</div>
+    <div class="dialog-desc">确定要取消收藏该商品吗？取消后可重新收藏。</div>
+    <div class="dialog-btns">
+      <button class="dialog-btn cancel" onclick="closeDialog()">取消</button>
+      <button class="dialog-btn confirm" id="dialogConfirm">确认</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  var currentStarBtn = null;
+
+  function showToast(msg){
+    var t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    setTimeout(function(){ t.classList.remove('show'); }, 2000);
+  }
+
+  function openDialog(starBtn){
+    currentStarBtn = starBtn;
+    document.getElementById('mask').classList.add('show');
+  }
+
+  function closeDialog(){
+    document.getElementById('mask').classList.remove('show');
+    currentStarBtn = null;
+  }
+
+  document.getElementById('dialogConfirm').addEventListener('click', function(){
+    if(!currentStarBtn) return;
+    var item = currentStarBtn.closest('.fav-item');
+    // 滑出动画
+    item.classList.add('removing');
+    setTimeout(function(){
+      item.remove();
+      checkEmpty();
+    }, 300);
+    showToast('已取消收藏');
+    closeDialog();
+  });
+
+  // 点击遮罩关闭
+  document.getElementById('mask').addEventListener('click', function(e){
+    if(e.target === this) closeDialog();
+  });
+
+  function checkEmpty(){
+    var items = document.querySelectorAll('.fav-item:not(.removing)');
+    var empty = document.getElementById('emptyState');
+    if(items.length === 0){
+      empty.style.display = 'block';
+    } else {
+      empty.style.display = 'none';
+    }
+  }
+</script>
+</body>
+</html>

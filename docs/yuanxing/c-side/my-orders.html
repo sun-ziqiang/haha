@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>我的订单 - 邻鲜优选</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body {
+    background: #dcdcdc;
+    font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    padding: 20px 0;
+  }
+  .phone {
+    width: 375px;
+    min-height: 667px;
+    background: #f5f5f5;
+    border-radius: 20px;
+    overflow: hidden;
+    box-shadow: 0 12px 40px rgba(0,0,0,0.25);
+    position: relative;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* 顶部导航栏 */
+  .navbar {
+    height: 44px;
+    background: #07c160;
+    color: #fff;
+    display: flex;
+    align-items: center;
+    position: relative;
+    flex-shrink: 0;
+  }
+  .navbar .back {
+    position: absolute;
+    left: 12px;
+    width: 30px; height: 30px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+  }
+  .navbar .back svg { width: 22px; height: 22px; }
+  .navbar .title { font-size: 17px; font-weight: 600; margin: 0 auto; }
+
+  /* 状态Tab */
+  .tabs {
+    display: flex;
+    background: #fff;
+    border-bottom: 1px solid #f0f0f0;
+    flex-shrink: 0;
+  }
+  .tab-item {
+    flex: 1;
+    text-align: center;
+    padding: 13px 0;
+    font-size: 14px;
+    color: #666;
+    cursor: pointer;
+    position: relative;
+    transition: color .2s;
+  }
+  .tab-item.active {
+    color: #07c160;
+    font-weight: 600;
+  }
+  .tab-item.active::after {
+    content: "";
+    position: absolute;
+    bottom: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 28px;
+    height: 3px;
+    background: #07c160;
+    border-radius: 2px;
+  }
+
+  /* 订单列表 */
+  .order-list {
+    flex: 1;
+    padding: 10px 12px 20px;
+    overflow-y: auto;
+  }
+  .order-card {
+    background: #fff;
+    border-radius: 10px;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+    margin-bottom: 12px;
+    overflow: hidden;
+  }
+  .order-card.hidden { display: none; }
+
+  .order-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 14px 8px;
+  }
+  .order-no {
+    font-size: 12px;
+    color: #999;
+  }
+  .status-tag {
+    font-size: 12px;
+    font-weight: 600;
+    padding: 3px 9px;
+    border-radius: 10px;
+  }
+  .status-pending { color: #ff8c1a; background: #fff3e6; }
+  .status-shipping { color: #1e88e5; background: #e3f2fd; }
+  .status-receiving { color: #8e44ad; background: #f3e5f5; }
+  .status-pickup { color: #ff8c1a; background: #fff3e6; }
+  .status-done { color: #07c160; background: #e8f7ef; }
+  .status-canceled { color: #999; background: #f2f2f2; }
+
+  /* 商品行 */
+  .goods-row {
+    display: flex;
+    padding: 6px 14px 10px;
+    align-items: center;
+  }
+  .goods-thumb {
+    width: 56px; height: 56px;
+    border-radius: 8px;
+    flex-shrink: 0;
+  }
+  .thumb-1 { background: linear-gradient(135deg, #ffb3b3 0%, #ff6b6b 100%); }
+  .thumb-2 { background: linear-gradient(135deg, #ffd86b 0%, #ff9d3d 100%); }
+  .thumb-3 { background: linear-gradient(135deg, #d86bff 0%, #8e44ad 100%); }
+  .thumb-4 { background: linear-gradient(135deg, #ff6b9d 0%, #c2185b 100%); }
+  .thumb-5 { background: linear-gradient(135deg, #6bc5ff 0%, #1976d2 100%); }
+
+  .goods-info {
+    flex: 1;
+    margin-left: 12px;
+  }
+  .goods-title {
+    font-size: 14px;
+    color: #333;
+    line-height: 1.4;
+    margin-bottom: 4px;
+    display: -webkit-box;
+    -webkit-line-clamp: 1;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .goods-spec {
+    font-size: 12px;
+    color: #999;
+  }
+  .pay-amount {
+    text-align: right;
+    flex-shrink: 0;
+    margin-left: 8px;
+  }
+  .pay-amount .label {
+    font-size: 11px;
+    color: #999;
+  }
+  .pay-amount .price {
+    font-size: 16px;
+    color: #ff4444;
+    font-weight: 600;
+  }
+
+  /* 自提提示 */
+  .pickup-tip {
+    padding: 8px 14px;
+    background: #fff8ed;
+    color: #ff8c1a;
+    font-size: 12px;
+    border-top: 1px dashed #ffe0b3;
+    border-bottom: 1px dashed #ffe0b3;
+    margin: 0 14px;
+    border-radius: 4px;
+    display: flex;
+    align-items: center;
+  }
+  .pickup-tip::before {
+    content: "📍";
+    margin-right: 6px;
+  }
+
+  /* 卡片底部操作区 */
+  .order-actions {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    padding: 10px 14px 12px;
+    gap: 10px;
+  }
+  .btn {
+    height: 32px;
+    padding: 0 16px;
+    border-radius: 16px;
+    font-size: 13px;
+    cursor: pointer;
+    border: none;
+    background: none;
+    transition: opacity .2s;
+  }
+  .btn:active { opacity: 0.7; }
+  .btn-outline {
+    border: 1px solid #ddd;
+    color: #666;
+    background: #fff;
+  }
+  .btn-primary-outline {
+    border: 1px solid #07c160;
+    color: #07c160;
+    background: #fff;
+    font-weight: 500;
+  }
+  .btn-primary-fill {
+    background: #07c160;
+    color: #fff;
+    font-weight: 500;
+    border: 1px solid #07c160;
+  }
+  .btn-purple-outline {
+    border: 1px solid #8e44ad;
+    color: #8e44ad;
+    background: #fff;
+  }
+
+  /* 空状态 */
+  .empty-state {
+    text-align: center;
+    padding: 80px 20px;
+    color: #999;
+  }
+  .empty-state .icon {
+    font-size: 56px;
+    margin-bottom: 14px;
+    opacity: 0.4;
+  }
+  .empty-state .text { font-size: 14px; }
+
+  /* 二次确认浮层 */
+  .mask {
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: rgba(0,0,0,0.5);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 998;
+  }
+  .mask.show { display: flex; }
+  .dialog {
+    width: 280px;
+    background: #fff;
+    border-radius: 14px;
+    overflow: hidden;
+    animation: pop .2s ease;
+  }
+  @keyframes pop {
+    from { transform: scale(0.85); opacity: 0; }
+    to { transform: scale(1); opacity: 1; }
+  }
+  .dialog-title {
+    text-align: center;
+    font-size: 16px;
+    font-weight: 600;
+    color: #333;
+    padding: 22px 20px 10px;
+  }
+  .dialog-desc {
+    text-align: center;
+    font-size: 14px;
+    color: #888;
+    padding: 0 20px 22px;
+    line-height: 1.5;
+  }
+  .dialog-btns {
+    display: flex;
+    border-top: 1px solid #f0f0f0;
+  }
+  .dialog-btn {
+    flex: 1;
+    height: 46px;
+    border: none;
+    background: #fff;
+    font-size: 15px;
+    cursor: pointer;
+    transition: background .2s;
+  }
+  .dialog-btn:active { background: #f5f5f5; }
+  .dialog-btn.cancel { color: #999; border-right: 1px solid #f0f0f0; }
+  .dialog-btn.confirm { color: #07c160; font-weight: 600; }
+
+  /* toast */
+  .toast {
+    position: fixed;
+    top: 50%; left: 50%;
+    transform: translate(-50%,-50%);
+    background: rgba(0,0,0,0.75);
+    color: #fff;
+    padding: 12px 24px;
+    border-radius: 8px;
+    font-size: 14px;
+    z-index: 999;
+    display: none;
+    max-width: 260px;
+    text-align: center;
+  }
+  .toast.show { display: block; }
+</style>
+</head>
+<body>
+<div class="phone">
+  <!-- 顶部导航栏 -->
+  <div class="navbar">
+    <div class="back" onclick="history.back()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+        <polyline points="15 18 9 12 15 6"/>
+      </svg>
+    </div>
+    <div class="title">我的订单</div>
+  </div>
+
+  <!-- 状态Tab -->
+  <div class="tabs">
+    <div class="tab-item active" data-filter="all" onclick="switchTab(this)">全部</div>
+    <div class="tab-item" data-filter="pending" onclick="switchTab(this)">待付款</div>
+    <div class="tab-item" data-filter="paid" onclick="switchTab(this)">已付款</div>
+  </div>
+
+  <!-- 订单列表 -->
+  <div class="order-list" id="orderList">
+
+    <!-- 订单1：待支付 -->
+    <div class="order-card" data-status="pending">
+      <div class="order-head">
+        <div class="order-no">订单号：DD20260716001</div>
+        <div class="status-tag status-pending">待支付</div>
+      </div>
+      <div class="goods-row">
+        <div class="goods-thumb thumb-1"></div>
+        <div class="goods-info">
+          <div class="goods-title">新疆阿克苏苹果5斤</div>
+          <div class="goods-spec">规格：5斤装 · 数量 x1</div>
+        </div>
+        <div class="pay-amount">
+          <div class="label">实付</div>
+          <div class="price">¥29.90</div>
+        </div>
+      </div>
+      <div class="order-actions">
+        <button class="btn btn-outline" onclick="openDialog('cancel', this)">取消订单</button>
+        <button class="btn btn-primary-outline" onclick="showToast('进入支付流程...')">去支付</button>
+      </div>
+    </div>
+
+    <!-- 订单2：待发货 -->
+    <div class="order-card" data-status="paid">
+      <div class="order-head">
+        <div class="order-no">订单号：DD20260716002</div>
+        <div class="status-tag status-shipping">已成团待发货</div>
+      </div>
+      <div class="goods-row">
+        <div class="goods-thumb thumb-2"></div>
+        <div class="goods-info">
+          <div class="goods-title">海南金钻凤梨1个</div>
+          <div class="goods-spec">规格：单果约1.2kg · 数量 x1</div>
+        </div>
+        <div class="pay-amount">
+          <div class="label">实付</div>
+          <div class="price">¥39.90</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 订单3：待收货（配送） -->
+    <div class="order-card" data-status="paid">
+      <div class="order-head">
+        <div class="order-no">订单号：DD20260715003</div>
+        <div class="status-tag status-receiving">待收货</div>
+      </div>
+      <div class="goods-row">
+        <div class="goods-thumb thumb-3"></div>
+        <div class="goods-info">
+          <div class="goods-title">智利车厘子2J 2斤</div>
+          <div class="goods-spec">规格：2J级 2斤装 · 数量 x1</div>
+        </div>
+        <div class="pay-amount">
+          <div class="label">实付</div>
+          <div class="price">¥99.90</div>
+        </div>
+      </div>
+      <div class="order-actions">
+        <button class="btn btn-purple-outline" onclick="showToast('查看物流信息...')">查看物流</button>
+        <button class="btn btn-primary-outline" onclick="openDialog('receive', this)">确认收货</button>
+      </div>
+    </div>
+
+    <!-- 订单4：待核销（自提） -->
+    <div class="order-card" data-status="paid">
+      <div class="order-head">
+        <div class="order-no">订单号：DD20260715004</div>
+        <div class="status-tag status-pickup">待核销</div>
+      </div>
+      <div class="goods-row">
+        <div class="goods-thumb thumb-4"></div>
+        <div class="goods-info">
+          <div class="goods-title">山东烟台红富士10斤</div>
+          <div class="goods-spec">规格：10斤装 · 数量 x1 · 到店自提</div>
+        </div>
+        <div class="pay-amount">
+          <div class="label">实付</div>
+          <div class="price">¥45.00</div>
+        </div>
+      </div>
+      <div class="pickup-tip">待自提，请携带订单号到店核销</div>
+    </div>
+
+    <!-- 订单5：已完成 -->
+    <div class="order-card" data-status="paid">
+      <div class="order-head">
+        <div class="order-no">订单号：DD20260714005</div>
+        <div class="status-tag status-done">已完成</div>
+      </div>
+      <div class="goods-row">
+        <div class="goods-thumb thumb-5"></div>
+        <div class="goods-info">
+          <div class="goods-title">云南蓝莓4盒</div>
+          <div class="goods-spec">规格：125g/盒 · 数量 x4</div>
+        </div>
+        <div class="pay-amount">
+          <div class="label">实付</div>
+          <div class="price">¥59.90</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 空状态 -->
+    <div class="empty-state" id="emptyState" style="display:none;">
+      <div class="icon">📋</div>
+      <div class="text">暂无相关订单</div>
+    </div>
+  </div>
+</div>
+
+<!-- 二次确认浮层 -->
+<div class="mask" id="mask">
+  <div class="dialog">
+    <div class="dialog-title" id="dialogTitle">提示</div>
+    <div class="dialog-desc" id="dialogDesc">确定要执行此操作吗？</div>
+    <div class="dialog-btns">
+      <button class="dialog-btn cancel" onclick="closeDialog()">取消</button>
+      <button class="dialog-btn confirm" id="dialogConfirm">确认</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  var currentAction = null;
+  var currentTarget = null;
+
+  function showToast(msg){
+    var t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    setTimeout(function(){ t.classList.remove('show'); }, 2000);
+  }
+
+  // Tab切换
+  function switchTab(el){
+    document.querySelectorAll('.tab-item').forEach(function(t){ t.classList.remove('active'); });
+    el.classList.add('active');
+    var filter = el.getAttribute('data-filter');
+    var cards = document.querySelectorAll('.order-card');
+    var visibleCount = 0;
+    cards.forEach(function(card){
+      var status = card.getAttribute('data-status');
+      if(filter === 'all' || status === filter){
+        card.classList.remove('hidden');
+        visibleCount++;
+      } else {
+        card.classList.add('hidden');
+      }
+    });
+    document.getElementById('emptyState').style.display = visibleCount === 0 ? 'block' : 'none';
+  }
+
+  // 打开确认浮层
+  function openDialog(action, btn){
+    currentAction = action;
+    currentTarget = btn;
+    var title = document.getElementById('dialogTitle');
+    var desc = document.getElementById('dialogDesc');
+    var confirmBtn = document.getElementById('dialogConfirm');
+
+    if(action === 'cancel'){
+      title.textContent = '取消订单';
+      desc.textContent = '确认取消该订单？取消后预占库存将被释放，且不可恢复。';
+    } else if(action === 'receive'){
+      title.textContent = '确认收货';
+      desc.textContent = '确认已收到商品？确认后订单将完成交易。';
+    }
+    document.getElementById('mask').classList.add('show');
+  }
+
+  function closeDialog(){
+    document.getElementById('mask').classList.remove('show');
+    currentAction = null;
+    currentTarget = null;
+  }
+
+  // 确认按钮
+  document.getElementById('dialogConfirm').addEventListener('click', function(){
+    if(!currentTarget) return;
+    var card = currentTarget.closest('.order-card');
+    var statusTag = card.querySelector('.status-tag');
+    var actions = card.querySelector('.order-actions');
+    var pickupTip = card.querySelector('.pickup-tip');
+
+    if(currentAction === 'cancel'){
+      // 改为已取消
+      statusTag.className = 'status-tag status-canceled';
+      statusTag.textContent = '已取消';
+      card.setAttribute('data-status', 'canceled');
+      if(actions) actions.remove();
+      showToast('订单已取消');
+    } else if(currentAction === 'receive'){
+      // 改为已完成
+      statusTag.className = 'status-tag status-done';
+      statusTag.textContent = '已完成';
+      showToast('确认收货成功');
+      if(actions) actions.remove();
+    }
+    closeDialog();
+  });
+
+  // 点击遮罩关闭
+  document.getElementById('mask').addEventListener('click', function(e){
+    if(e.target === this) closeDialog();
+  });
+</script>
+</body>
+</html>

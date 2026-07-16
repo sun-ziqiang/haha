@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>登录 - 邻鲜优选管理后台</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+    background: #f0f2f5;
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+
+  /* 整体卡片容器 */
+  .login-wrap {
+    width: 880px;
+    height: 480px;
+    background: #fff;
+    border-radius: 12px;
+    box-shadow: 0 8px 40px rgba(0,0,0,0.12);
+    overflow: hidden;
+    display: flex;
+  }
+
+  /* 左侧插画背景 */
+  .brand-side {
+    width: 440px;
+    background: linear-gradient(135deg, #1890ff 0%, #0050b3 100%);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    color: #fff;
+    position: relative;
+    overflow: hidden;
+  }
+  .brand-side::before {
+    content: "";
+    position: absolute;
+    width: 320px; height: 320px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.06);
+    top: -120px; right: -100px;
+  }
+  .brand-side::after {
+    content: "";
+    position: absolute;
+    width: 200px; height: 200px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.05);
+    bottom: -70px; left: -60px;
+  }
+  .brand-logo {
+    width: 80px; height: 80px;
+    background: rgba(255,255,255,0.2);
+    border-radius: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 40px;
+    margin-bottom: 24px;
+    border: 2px solid rgba(255,255,255,0.3);
+    z-index: 1;
+  }
+  .brand-name {
+    font-size: 32px;
+    font-weight: 600;
+    letter-spacing: 4px;
+    z-index: 1;
+  }
+  .brand-sub {
+    font-size: 16px;
+    opacity: 0.9;
+    margin-top: 12px;
+    letter-spacing: 2px;
+    z-index: 1;
+  }
+  .brand-deco {
+    margin-top: 36px;
+    display: flex;
+    gap: 8px;
+    z-index: 1;
+  }
+  .brand-deco span {
+    width: 32px; height: 4px;
+    background: rgba(255,255,255,0.4);
+    border-radius: 2px;
+  }
+  .brand-deco span:nth-child(2) { background: rgba(255,255,255,0.8); }
+
+  /* 右侧表单区 */
+  .form-side {
+    flex: 1;
+    padding: 56px 64px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+  .form-title {
+    font-size: 26px;
+    font-weight: 600;
+    color: #1f1f1f;
+    margin-bottom: 8px;
+  }
+  .form-subtitle {
+    font-size: 14px;
+    color: #8c8c8c;
+    margin-bottom: 40px;
+  }
+  .input-group {
+    position: relative;
+    margin-bottom: 28px;
+  }
+  .input-group input {
+    width: 100%;
+    height: 44px;
+    border: 1px solid #d9d9d9;
+    border-radius: 4px;
+    padding: 0 16px 0 44px;
+    font-size: 14px;
+    color: #333;
+    outline: none;
+    transition: all .2s;
+    background: #fff;
+  }
+  .input-group input::placeholder { color: #bfbfbf; }
+  .input-group input:focus {
+    border-color: #1890ff;
+    box-shadow: 0 0 0 2px rgba(24,144,255,0.1);
+  }
+  .input-icon {
+    position: absolute;
+    left: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 18px; height: 18px;
+    color: #bfbfbf;
+    z-index: 1;
+  }
+  .toggle-pwd {
+    position: absolute;
+    right: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 20px; height: 20px;
+    color: #bfbfbf;
+    cursor: pointer;
+    background: none;
+    border: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .err-tip {
+    color: #ff4d4f;
+    font-size: 12px;
+    margin-top: 6px;
+    min-height: 16px;
+    line-height: 16px;
+  }
+  .login-btn {
+    width: 100%;
+    height: 44px;
+    background: #1890ff;
+    color: #fff;
+    border: none;
+    border-radius: 4px;
+    font-size: 16px;
+    font-weight: 500;
+    cursor: pointer;
+    margin-top: 8px;
+    transition: all .2s;
+  }
+  .login-btn:hover { background: #40a9ff; }
+  .login-btn:active { background: #096dd9; }
+  .form-footer {
+    margin-top: 24px;
+    font-size: 13px;
+    color: #8c8c8c;
+    text-align: center;
+  }
+  .lock-tip {
+    margin-top: 16px;
+    padding: 10px 14px;
+    background: #fff2f0;
+    border: 1px solid #ffccc7;
+    border-radius: 4px;
+    color: #ff4d4f;
+    font-size: 13px;
+    display: none;
+  }
+  .lock-tip.show { display: block; }
+
+  /* toast */
+  .toast {
+    position: fixed;
+    top: 50%; left: 50%;
+    transform: translate(-50%,-50%);
+    background: rgba(0,0,0,0.75);
+    color: #fff;
+    padding: 12px 24px;
+    border-radius: 6px;
+    font-size: 14px;
+    z-index: 9999;
+    display: none;
+    max-width: 320px;
+    text-align: center;
+  }
+  .toast.show { display: block; }
+</style>
+</head>
+<body>
+
+<div class="login-wrap">
+  <!-- 左侧品牌插画区 -->
+  <div class="brand-side">
+    <div class="brand-logo">🥬</div>
+    <div class="brand-name">邻鲜优选</div>
+    <div class="brand-sub">后台管理中心</div>
+    <div class="brand-deco">
+      <span></span><span></span><span></span>
+    </div>
+  </div>
+
+  <!-- 右侧表单区 -->
+  <div class="form-side">
+    <div class="form-title">欢迎登录</div>
+    <div class="form-subtitle">邻鲜优选管理后台</div>
+
+    <div class="input-group">
+      <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <circle cx="12" cy="8" r="4"/>
+        <path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8"/>
+      </svg>
+      <input type="text" id="account" placeholder="请输入账号" autocomplete="off">
+      <div class="err-tip" id="accountErr"></div>
+    </div>
+
+    <div class="input-group">
+      <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <rect x="4" y="11" width="16" height="10" rx="2"/>
+        <path d="M8 11V7a4 4 0 0 1 8 0v4"/>
+      </svg>
+      <input type="password" id="password" placeholder="请输入密码">
+      <button class="toggle-pwd" id="togglePwd" type="button">
+        <svg id="eyeOpen" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8S1 12 1 12z"/>
+          <circle cx="12" cy="12" r="3"/>
+        </svg>
+        <svg id="eyeClose" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display:none">
+          <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/>
+          <path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/>
+          <path d="M14.12 14.12a3 3 0 1 1-4.24-4.24"/>
+          <line x1="1" y1="1" x2="23" y2="23"/>
+        </svg>
+      </button>
+      <div class="err-tip" id="passwordErr"></div>
+    </div>
+
+    <button class="login-btn" id="loginBtn">登录</button>
+
+    <div class="lock-tip" id="lockTip">
+      账号已被锁定，请 15 分钟后再试
+    </div>
+
+    <div class="form-footer">演示账号：admin / 密码：123456</div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  var toggleBtn = document.getElementById('togglePwd');
+  var pwdInput = document.getElementById('password');
+  var eyeOpen = document.getElementById('eyeOpen');
+  var eyeClose = document.getElementById('eyeClose');
+  toggleBtn.addEventListener('click', function(){
+    if(pwdInput.type === 'password'){
+      pwdInput.type = 'text';
+      eyeOpen.style.display = 'none';
+      eyeClose.style.display = 'block';
+    } else {
+      pwdInput.type = 'password';
+      eyeOpen.style.display = 'block';
+      eyeClose.style.display = 'none';
+    }
+  });
+
+  function showToast(msg, duration){
+    var t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    setTimeout(function(){ t.classList.remove('show'); }, duration || 2000);
+  }
+
+  var errorCount = 0;
+  var locked = false;
+
+  document.getElementById('loginBtn').addEventListener('click', function(){
+    var acc = document.getElementById('account').value.trim();
+    var pwd = pwdInput.value.trim();
+    var accErr = document.getElementById('accountErr');
+    var pwdErr = document.getElementById('passwordErr');
+    var lockTip = document.getElementById('lockTip');
+    accErr.textContent = '';
+    pwdErr.textContent = '';
+
+    if(locked){
+      showToast('账号已锁定，请稍后再试');
+      return;
+    }
+
+    if(!acc){ accErr.textContent = '请输入账号'; return; }
+    if(!pwd){ pwdErr.textContent = '请输入密码'; return; }
+
+    // 模拟正确账号 admin / 123456
+    if(acc === 'admin' && pwd === '123456'){
+      showToast('登录成功，正在跳转...');
+      setTimeout(function(){ window.location.href = 'order-list.html'; }, 1200);
+    } else {
+      errorCount++;
+      if(errorCount >= 5){
+        locked = true;
+        lockTip.classList.add('show');
+        showToast('连续输错5次，账号已锁定15分钟');
+        // 模拟15分钟后解锁（原型演示用30秒）
+        setTimeout(function(){
+          locked = false;
+          errorCount = 0;
+          lockTip.classList.remove('show');
+          showToast('账号已解锁，可重新登录');
+        }, 30000);
+      } else {
+        showToast('账号或密码错误（已错' + errorCount + '次，5次将锁定）');
+      }
+    }
+  });
+
+  // 回车登录
+  pwdInput.addEventListener('keydown', function(e){
+    if(e.key === 'Enter'){ document.getElementById('loginBtn').click(); }
+  });
+  document.getElementById('account').addEventListener('keydown', function(e){
+    if(e.key === 'Enter'){ document.getElementById('loginBtn').click(); }
+  });
+</script>
+</body>
+</html>

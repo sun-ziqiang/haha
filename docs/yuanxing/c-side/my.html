@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>我的 - 邻鲜优选</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body {
+    background: #dcdcdc;
+    font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    padding: 20px 0;
+  }
+  .phone {
+    width: 375px;
+    min-height: 667px;
+    background: #f5f5f5;
+    border-radius: 20px;
+    overflow: hidden;
+    box-shadow: 0 12px 40px rgba(0,0,0,0.25);
+    position: relative;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* 顶部导航栏 */
+  .navbar {
+    height: 44px;
+    background: #07c160;
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    flex-shrink: 0;
+  }
+  .navbar .title { font-size: 17px; font-weight: 600; }
+
+  /* 个人信息头部区域（绿色渐变背景延伸） */
+  .profile-header {
+    background: linear-gradient(135deg, #07c160 0%, #0fa574 60%, #0d8f63 100%);
+    padding: 10px 20px 28px;
+    position: relative;
+    overflow: hidden;
+  }
+  .profile-header::after {
+    content: "";
+    position: absolute;
+    width: 180px; height: 180px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.08);
+    top: -90px; right: -50px;
+  }
+  .profile-card {
+    display: flex;
+    align-items: center;
+    position: relative;
+    z-index: 1;
+  }
+  .avatar {
+    width: 60px; height: 60px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #ffd86b 0%, #ff9d3d 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 28px;
+    border: 3px solid rgba(255,255,255,0.4);
+    flex-shrink: 0;
+  }
+  .profile-info {
+    margin-left: 14px;
+    flex: 1;
+    color: #fff;
+  }
+  .profile-info .nickname {
+    font-size: 19px;
+    font-weight: 600;
+    margin-bottom: 6px;
+  }
+  .profile-info .balance {
+    font-size: 13px;
+    opacity: 0.95;
+    background: rgba(255,255,255,0.18);
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 12px;
+  }
+  .profile-info .balance .amount { color: #ffe066; font-weight: 600; }
+  .contact-icon {
+    width: 36px; height: 36px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.2);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+  }
+  .contact-icon svg { width: 20px; height: 20px; }
+
+  /* 内容区域 */
+  .content {
+    flex: 1;
+    padding: 0 12px 70px;
+    margin-top: -16px;
+    position: relative;
+    z-index: 2;
+  }
+
+  /* 快捷入口 */
+  .quick-grid {
+    background: #fff;
+    border-radius: 12px;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+    display: flex;
+    padding: 18px 0;
+  }
+  .quick-item {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    cursor: pointer;
+    text-decoration: none;
+    transition: opacity .2s;
+  }
+  .quick-item:active { opacity: 0.7; }
+  .quick-icon {
+    width: 48px; height: 48px;
+    border-radius: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 24px;
+    margin-bottom: 8px;
+  }
+  .quick-icon.wallet { background: linear-gradient(135deg, #fff3d6 0%, #ffd86b 100%); }
+  .quick-icon.fav { background: linear-gradient(135deg, #ffe0e0 0%, #ff9d9d 100%); }
+  .quick-item .label {
+    font-size: 13px;
+    color: #333;
+  }
+
+  /* 功能菜单列表 */
+  .menu-list {
+    margin-top: 12px;
+    background: #fff;
+    border-radius: 12px;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+    overflow: hidden;
+  }
+  .menu-item {
+    display: flex;
+    align-items: center;
+    padding: 15px 16px;
+    border-bottom: 1px solid #f2f2f2;
+    cursor: pointer;
+    transition: background .2s;
+  }
+  .menu-item:last-child { border-bottom: none; }
+  .menu-item:active { background: #fafafa; }
+  .menu-icon {
+    width: 28px; height: 28px;
+    border-radius: 7px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    margin-right: 12px;
+    background: #f0f7f4;
+  }
+  .menu-item .menu-label {
+    flex: 1;
+    font-size: 15px;
+    color: #333;
+  }
+  .menu-item .arrow {
+    color: #ccc;
+    font-size: 16px;
+  }
+  .menu-item .extra {
+    font-size: 13px;
+    color: #999;
+    margin-right: 6px;
+  }
+
+  /* 底部导航栏 */
+  .tabbar {
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    height: 50px;
+    background: #fff;
+    border-top: 1px solid #eee;
+    display: flex;
+    z-index: 10;
+  }
+  .tab {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none;
+    color: #999;
+    font-size: 11px;
+  }
+  .tab .tab-icon { font-size: 20px; margin-bottom: 2px; }
+  .tab.active { color: #07c160; }
+
+  /* toast */
+  .toast {
+    position: fixed;
+    top: 50%; left: 50%;
+    transform: translate(-50%,-50%);
+    background: rgba(0,0,0,0.75);
+    color: #fff;
+    padding: 12px 24px;
+    border-radius: 8px;
+    font-size: 14px;
+    z-index: 999;
+    display: none;
+    max-width: 260px;
+    text-align: center;
+  }
+  .toast.show { display: block; }
+</style>
+</head>
+<body>
+<div class="phone">
+  <!-- 顶部导航栏（无返回箭头，Tab页） -->
+  <div class="navbar">
+    <div class="title">我的</div>
+  </div>
+
+  <!-- 个人信息头部 -->
+  <div class="profile-header">
+    <div class="profile-card">
+      <div class="avatar">🧑</div>
+      <div class="profile-info">
+        <div class="nickname">张小明</div>
+        <div class="balance">账户余额：<span class="amount">¥128.50</span></div>
+      </div>
+      <div class="contact-icon" title="联系人">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/>
+        </svg>
+      </div>
+    </div>
+  </div>
+
+  <!-- 内容区 -->
+  <div class="content">
+    <!-- 快捷入口 2宫格 -->
+    <div class="quick-grid">
+      <a class="quick-item" href="my-orders.html">
+        <div class="quick-icon wallet">💰</div>
+        <div class="label">待付款</div>
+      </a>
+      <a class="quick-item" href="favorites.html">
+        <div class="quick-icon fav">⭐</div>
+        <div class="label">我的收藏</div>
+      </a>
+    </div>
+
+    <!-- 功能菜单 -->
+    <div class="menu-list">
+      <div class="menu-item" onclick="showToast('个人资料页开发中')">
+        <div class="menu-icon">👤</div>
+        <div class="menu-label">个人资料</div>
+        <span class="extra">未绑定手机</span>
+        <span class="arrow">›</span>
+      </div>
+      <div class="menu-item" onclick="showToast('收货地址管理开发中')">
+        <div class="menu-icon">📍</div>
+        <div class="menu-label">收货地址</div>
+        <span class="arrow">›</span>
+      </div>
+      <div class="menu-item" onclick="showToast('优惠券功能开发中')">
+        <div class="menu-icon">🎫</div>
+        <div class="menu-label">优惠券</div>
+        <span class="extra">3张</span>
+        <span class="arrow">›</span>
+      </div>
+      <div class="menu-item" onclick="showToast('联系客服：400-888-0000')">
+        <div class="menu-icon">🎧</div>
+        <div class="menu-label">联系客服</div>
+        <span class="arrow">›</span>
+      </div>
+      <div class="menu-item" onclick="showToast('关于邻鲜优选 V1.0')">
+        <div class="menu-icon">ℹ️</div>
+        <div class="menu-label">关于我们</div>
+        <span class="arrow">›</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- 底部导航栏 -->
+  <div class="tabbar">
+    <a class="tab" href="home.html">
+      <span class="tab-icon">🏠</span>
+      <span>首页</span>
+    </a>
+    <a class="tab" href="hot-list.html">
+      <span class="tab-icon">🔥</span>
+      <span>热榜</span>
+    </a>
+    <a class="tab active" href="my.html">
+      <span class="tab-icon">👤</span>
+      <span>我的</span>
+    </a>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  function showToast(msg){
+    var t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    setTimeout(function(){ t.classList.remove('show'); }, 2000);
+  }
+</script>
+</body>
+</html>

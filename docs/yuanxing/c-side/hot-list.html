@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>邻鲜优选 - 热榜</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+    background: #e0e0e0;
+    display: flex;
+    justify-content: center;
+    min-height: 100vh;
+    padding: 20px 0;
+  }
+  .phone {
+    width: 375px;
+    min-height: 667px;
+    background: #f5f5f5;
+    box-shadow: 0 8px 30px rgba(0,0,0,0.2);
+    border-radius: 20px;
+    overflow: hidden;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+  }
+  .navbar {
+    height: 44px;
+    background: #07c160;
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 17px;
+    font-weight: 600;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    flex-shrink: 0;
+  }
+  .content { flex: 1; overflow-y: auto; padding-bottom: 60px; }
+  /* 热榜头部说明 */
+  .hot-header {
+    padding: 12px 12px 8px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    color: #999;
+  }
+  .hot-header .badge {
+    background: #ff4444;
+    color: #fff;
+    padding: 2px 6px;
+    border-radius: 8px;
+    font-size: 10px;
+    font-weight: 600;
+  }
+  /* 热榜列表 */
+  .hot-list { padding: 0 12px; display: flex; flex-direction: column; gap: 10px; }
+  .hot-card {
+    background: #fff;
+    border-radius: 8px;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+    display: flex;
+    align-items: center;
+    padding: 12px;
+    gap: 12px;
+    cursor: pointer;
+  }
+  .rank-box {
+    width: 36px;
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+  .rank-trophy {
+    font-size: 28px;
+    line-height: 1;
+  }
+  .rank-num {
+    font-size: 18px;
+    font-weight: 700;
+    color: #999;
+  }
+  .rank-label {
+    font-size: 9px;
+    color: #999;
+    margin-top: 2px;
+  }
+  .product-img {
+    width: 72px; height: 72px;
+    border-radius: 6px;
+    flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    color: rgba(255,255,255,0.8); font-size: 10px;
+  }
+  .product-info { flex: 1; display: flex; flex-direction: column; justify-content: space-between; min-width: 0; }
+  .product-title {
+    font-size: 13px; color: #333; line-height: 1.4;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .product-bottom { display: flex; align-items: center; justify-content: space-between; margin-top: 6px; }
+  .product-price { color: #ff4444; font-size: 16px; font-weight: 700; }
+  .product-price small { font-size: 11px; }
+  .product-sales { font-size: 10px; color: #999; }
+  .btn-buy {
+    background: #07c160; color: #fff;
+    border: none; padding: 6px 12px;
+    border-radius: 22px; font-size: 12px;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+  .btn-buy.disabled {
+    background: #ccc; cursor: not-allowed;
+  }
+  /* 底部导航 */
+  .tabbar {
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    height: 50px;
+    background: #fff;
+    border-top: 1px solid #eee;
+    display: flex;
+    box-shadow: 0 -1px 4px rgba(0,0,0,0.06);
+  }
+  .tabbar a {
+    flex: 1; display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    text-decoration: none; color: #999;
+    font-size: 10px; gap: 2px;
+  }
+  .tabbar a .icon { font-size: 20px; }
+  .tabbar a.active { color: #07c160; }
+</style>
+</head>
+<body>
+<div class="phone">
+  <div class="navbar">热榜</div>
+  <div class="content">
+    <div class="hot-header">
+      <span class="badge">HOT</span>
+      <span>按销量排行，大家都在买的热门好物</span>
+    </div>
+
+    <div class="hot-list">
+      <!-- 第1名 金 -->
+      <div class="hot-card">
+        <div class="rank-box">
+          <span class="rank-trophy">🥇</span>
+          <span class="rank-label">冠军</span>
+        </div>
+        <div class="product-img" style="background:linear-gradient(135deg,#a8a8a8,#6b6b6b);">商品图</div>
+        <div class="product-info">
+          <div class="product-title">智利车厘子 JJ级大果 原箱进口新鲜直达</div>
+          <div class="product-bottom">
+            <div>
+              <span class="product-price">¥<small>89.9</small></span>
+              <span class="product-sales"> · 销量3260</span>
+            </div>
+            <button class="btn-buy disabled" disabled>已抢光</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 第2名 银 -->
+      <div class="hot-card">
+        <div class="rank-box">
+          <span class="rank-trophy">🥈</span>
+          <span class="rank-label">亚军</span>
+        </div>
+        <div class="product-img" style="background:linear-gradient(135deg,#ff9a56,#ff6a88);">商品图</div>
+        <div class="product-info">
+          <div class="product-title">阿克苏冰糖心苹果 当季新鲜水果脆甜多汁</div>
+          <div class="product-bottom">
+            <div>
+              <span class="product-price">¥<small>29.9</small></span>
+              <span class="product-sales"> · 销量1280</span>
+            </div>
+            <button class="btn-buy">去购买</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 第3名 铜 -->
+      <div class="hot-card">
+        <div class="rank-box">
+          <span class="rank-trophy">🥉</span>
+          <span class="rank-label">季军</span>
+        </div>
+        <div class="product-img" style="background:linear-gradient(135deg,#f7971e,#ffd200);">商品图</div>
+        <div class="product-info">
+          <div class="product-title">广西沃柑 新鲜柑橘水果 皮薄多汁5斤装</div>
+          <div class="product-bottom">
+            <div>
+              <span class="product-price">¥<small>19.9</small></span>
+              <span class="product-sales"> · 销量980</span>
+            </div>
+            <button class="btn-buy">去购买</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 第4名 -->
+      <div class="hot-card">
+        <div class="rank-box">
+          <span class="rank-num">4</span>
+        </div>
+        <div class="product-img" style="background:linear-gradient(135deg,#ffd200,#f7971e);">商品图</div>
+        <div class="product-info">
+          <div class="product-title">海南金煌芒果 大果5斤装 新鲜热带水果</div>
+          <div class="product-bottom">
+            <div>
+              <span class="product-price">¥<small>39.9</small></span>
+              <span class="product-sales"> · 销量860</span>
+            </div>
+            <button class="btn-buy">去购买</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 第5名 -->
+      <div class="hot-card">
+        <div class="rank-box">
+          <span class="rank-num">5</span>
+        </div>
+        <div class="product-img" style="background:linear-gradient(135deg,#ff6a88,#ff9a56);">商品图</div>
+        <div class="product-info">
+          <div class="product-title">陕西徐香猕猴桃 绿心奇异果 整箱15个装</div>
+          <div class="product-bottom">
+            <div>
+              <span class="product-price">¥<small>32.9</small></span>
+              <span class="product-sales"> · 销量720</span>
+            </div>
+            <button class="btn-buy">去购买</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 第6名 -->
+      <div class="hot-card">
+        <div class="rank-box">
+          <span class="rank-num">6</span>
+        </div>
+        <div class="product-img" style="background:linear-gradient(135deg,#f0e6c0,#d4b860);">商品图</div>
+        <div class="product-info">
+          <div class="product-title">五常稻花香大米 东北新米10斤装</div>
+          <div class="product-bottom">
+            <div>
+              <span class="product-price">¥<small>49.9</small></span>
+              <span class="product-sales"> · 销量680</span>
+            </div>
+            <button class="btn-buy">去购买</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 第7名 -->
+      <div class="hot-card">
+        <div class="rank-box">
+          <span class="rank-num">7</span>
+        </div>
+        <div class="product-img" style="background:linear-gradient(135deg,#36d1dc,#5b86e5);">商品图</div>
+        <div class="product-info">
+          <div class="product-title">越南红心火龙果 大果3斤装 新鲜应季</div>
+          <div class="product-bottom">
+            <div>
+              <span class="product-price">¥<small>25.9</small></span>
+              <span class="product-sales"> · 销量542</span>
+            </div>
+            <button class="btn-buy">去购买</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 第8名 -->
+      <div class="hot-card">
+        <div class="rank-box">
+          <span class="rank-num">8</span>
+        </div>
+        <div class="product-img" style="background:linear-gradient(135deg,#5b86e5,#36d1dc);">商品图</div>
+        <div class="product-info">
+          <div class="product-title">泰国金枕榴莲 整果A果 新鲜进口冷冻直达</div>
+          <div class="product-bottom">
+            <div>
+              <span class="product-price">¥<small>129.0</small></span>
+              <span class="product-sales"> · 销量456</span>
+            </div>
+            <button class="btn-buy">去购买</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="tabbar">
+    <a href="home.html">
+      <span class="icon">🏠</span><span>首页</span>
+    </a>
+    <a href="hot-list.html" class="active">
+      <span class="icon">🔥</span><span>热榜</span>
+    </a>
+    <a href="my.html">
+      <span class="icon">👤</span><span>我的</span>
+    </a>
+  </div>
+</div>
+</body>
+</html>

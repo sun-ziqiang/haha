@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>注册 - 邻鲜优选</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body {
+    background: #dcdcdc;
+    font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    padding: 20px 0;
+  }
+  .phone {
+    width: 375px;
+    min-height: 667px;
+    background: #f5f5f5;
+    border-radius: 20px;
+    overflow: hidden;
+    box-shadow: 0 12px 40px rgba(0,0,0,0.25);
+    position: relative;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .brand {
+    height: 220px;
+    background: linear-gradient(135deg, #07c160 0%, #0fa574 50%, #0d8f63 100%);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    color: #fff;
+    position: relative;
+    overflow: hidden;
+  }
+  .brand::before {
+    content: "";
+    position: absolute;
+    width: 200px; height: 200px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.08);
+    top: -80px; right: -60px;
+  }
+  .brand::after {
+    content: "";
+    position: absolute;
+    width: 140px; height: 140px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.06);
+    bottom: -50px; left: -40px;
+  }
+  .logo {
+    width: 64px; height: 64px;
+    background: rgba(255,255,255,0.2);
+    border-radius: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 32px;
+    margin-bottom: 12px;
+    border: 2px solid rgba(255,255,255,0.3);
+  }
+  .brand-name {
+    font-size: 22px;
+    font-weight: 600;
+    letter-spacing: 2px;
+  }
+  .slogan {
+    font-size: 13px;
+    opacity: 0.9;
+    margin-top: 6px;
+    letter-spacing: 1px;
+  }
+
+  .form-wrap {
+    flex: 1;
+    padding: 24px 24px 24px;
+    display: flex;
+    flex-direction: column;
+  }
+  .form-title {
+    font-size: 22px;
+    font-weight: 600;
+    color: #333;
+    margin-bottom: 20px;
+  }
+  .input-group {
+    position: relative;
+    margin-bottom: 12px;
+  }
+  .input-group input {
+    width: 100%;
+    height: 48px;
+    background: #fff;
+    border: 1px solid #eee;
+    border-radius: 10px;
+    padding: 0 16px 0 44px;
+    font-size: 15px;
+    color: #333;
+    outline: none;
+    transition: border-color .2s;
+  }
+  .input-group input::placeholder { color: #bbb; }
+  .input-group input:focus { border-color: #07c160; }
+  .input-icon {
+    position: absolute;
+    left: 14px;
+    top: 15px;
+    width: 20px; height: 20px;
+    color: #999;
+  }
+  .input-icon svg { width: 20px; height: 20px; }
+  .toggle-pwd {
+    position: absolute;
+    right: 14px;
+    top: 15px;
+    width: 24px; height: 24px;
+    color: #999;
+    cursor: pointer;
+    background: none;
+    border: none;
+  }
+  .toggle-pwd svg { width: 22px; height: 22px; }
+
+  .err-tip {
+    color: #ff4444;
+    font-size: 12px;
+    margin-top: 4px;
+    padding-left: 4px;
+    min-height: 16px;
+  }
+
+  .btn-primary {
+    width: 100%;
+    height: 46px;
+    background: #07c160;
+    color: #fff;
+    border: none;
+    border-radius: 23px;
+    font-size: 16px;
+    font-weight: 500;
+    cursor: pointer;
+    margin-top: 8px;
+    transition: opacity .2s;
+  }
+  .btn-primary:active { opacity: 0.85; }
+
+  .bottom-link {
+    text-align: center;
+    margin-top: 22px;
+    font-size: 13px;
+    color: #888;
+  }
+  .bottom-link a {
+    color: #07c160;
+    text-decoration: none;
+    font-weight: 500;
+  }
+
+  .toast {
+    position: fixed;
+    top: 50%; left: 50%;
+    transform: translate(-50%,-50%);
+    background: rgba(0,0,0,0.75);
+    color: #fff;
+    padding: 12px 24px;
+    border-radius: 8px;
+    font-size: 14px;
+    z-index: 999;
+    display: none;
+    max-width: 260px;
+    text-align: center;
+  }
+  .toast.show { display: block; }
+
+  .toast a { color: #ffe066; text-decoration: underline; }
+</style>
+</head>
+<body>
+<div class="phone">
+  <div class="brand">
+    <div class="logo">🥬</div>
+    <div class="brand-name">邻鲜优选</div>
+    <div class="slogan">社区生鲜，新鲜直达</div>
+  </div>
+
+  <div class="form-wrap">
+    <div class="form-title">注册</div>
+
+    <div class="input-group">
+      <span class="input-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="8" r="4"/>
+          <path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8"/>
+        </svg>
+      </span>
+      <input type="text" id="account" placeholder="请输入手机号" maxlength="11">
+      <div class="err-tip" id="accountErr"></div>
+    </div>
+
+    <div class="input-group">
+      <span class="input-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <rect x="4" y="11" width="16" height="10" rx="2"/>
+          <path d="M8 11V7a4 4 0 0 1 8 0v4"/>
+        </svg>
+      </span>
+      <input type="password" id="password" placeholder="请输入密码">
+      <button class="toggle-pwd" id="togglePwd" type="button">
+        <svg id="eyeOpen" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8S1 12 1 12z"/>
+          <circle cx="12" cy="12" r="3"/>
+        </svg>
+        <svg id="eyeClose" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display:none">
+          <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/>
+          <path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/>
+          <path d="M14.12 14.12a3 3 0 1 1-4.24-4.24"/>
+          <line x1="1" y1="1" x2="23" y2="23"/>
+        </svg>
+      </button>
+      <div class="err-tip" id="passwordErr"></div>
+    </div>
+
+    <div class="input-group">
+      <span class="input-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <rect x="4" y="11" width="16" height="10" rx="2"/>
+          <path d="M8 11V7a4 4 0 0 1 8 0v4"/>
+        </svg>
+      </span>
+      <input type="password" id="confirmPwd" placeholder="请确认密码">
+      <button class="toggle-pwd" id="togglePwd2" type="button">
+        <svg id="eyeOpen2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8S1 12 1 12z"/>
+          <circle cx="12" cy="12" r="3"/>
+        </svg>
+        <svg id="eyeClose2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display:none">
+          <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/>
+          <path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/>
+          <path d="M14.12 14.12a3 3 0 1 1-4.24-4.24"/>
+          <line x1="1" y1="1" x2="23" y2="23"/>
+        </svg>
+      </button>
+      <div class="err-tip" id="confirmErr"></div>
+    </div>
+
+    <button class="btn-primary" id="registerBtn">注册</button>
+
+    <div class="bottom-link">
+      已经创建账号？<a href="login.html">登录账号</a>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  function bindToggle(btnId, inputId, openId, closeId){
+    var btn = document.getElementById(btnId);
+    var input = document.getElementById(inputId);
+    var open = document.getElementById(openId);
+    var close = document.getElementById(closeId);
+    btn.addEventListener('click', function(){
+      if(input.type === 'password'){
+        input.type = 'text';
+        open.style.display = 'none';
+        close.style.display = 'block';
+      } else {
+        input.type = 'password';
+        open.style.display = 'block';
+        close.style.display = 'none';
+      }
+    });
+  }
+  bindToggle('togglePwd','password','eyeOpen','eyeClose');
+  bindToggle('togglePwd2','confirmPwd','eyeOpen2','eyeClose2');
+
+  function showToast(msg, html){
+    var t = document.getElementById('toast');
+    t.innerHTML = html ? msg : msg;
+    t.classList.add('show');
+    if(html){
+      // 注册已存在时，2.5秒后可点击链接
+    }
+    if(!html){ setTimeout(function(){ t.classList.remove('show'); }, 2000); }
+  }
+
+  var accountInput = document.getElementById('account');
+  accountInput.addEventListener('input', function(){
+    var val = accountInput.value.trim();
+    var err = document.getElementById('accountErr');
+    if(val && !/^1\d{0,10}$/.test(val)){
+      err.textContent = '请输入正确的手机号格式';
+    } else {
+      err.textContent = '';
+    }
+  });
+
+  document.getElementById('registerBtn').addEventListener('click', function(){
+    var acc = accountInput.value.trim();
+    var pwd = document.getElementById('password').value.trim();
+    var cpwd = document.getElementById('confirmPwd').value.trim();
+    var accErr = document.getElementById('accountErr');
+    var pwdErr = document.getElementById('passwordErr');
+    var confirmErr = document.getElementById('confirmErr');
+    accErr.textContent = '';
+    pwdErr.textContent = '';
+    confirmErr.textContent = '';
+
+    if(!acc){ accErr.textContent = '请输入手机号'; return; }
+    if(!/^1\d{10}$/.test(acc)){ accErr.textContent = '请输入正确的手机号格式'; return; }
+    if(!pwd){ pwdErr.textContent = '请输入密码'; return; }
+    if(pwd.length < 6){ pwdErr.textContent = '密码至少6位'; return; }
+    if(!cpwd){ confirmErr.textContent = '请确认密码'; return; }
+    if(pwd !== cpwd){ confirmErr.textContent = '两次密码输入不一致'; return; }
+
+    // 模拟：13800138000 为已注册账号
+    if(acc === '13800138000'){
+      var t = document.getElementById('toast');
+      t.innerHTML = '该账号已注册，请直接<a href="login.html">登录</a>';
+      t.classList.add('show');
+      return;
+    }
+
+    showToast('注册成功，正在跳转...');
+    setTimeout(function(){ window.location.href = 'profile.html'; }, 1200);
+  });
+</script>
+</body>
+</html>

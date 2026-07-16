@@ -1,0 +1,637 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>邻鲜优选管理后台 - 分类管理</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { height: 100%; }
+  body {
+    font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+    font-size: 14px;
+    color: #333;
+    background: #f0f2f5;
+  }
+  /* ===== 顶部标题栏 ===== */
+  .header {
+    height: 60px;
+    background: #fff;
+    border-bottom: 1px solid #e8e8e8;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 24px;
+    position: relative;
+    z-index: 20;
+  }
+  .header .logo {
+    font-size: 18px;
+    font-weight: 600;
+    color: #1890ff;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .header .logo .icon {
+    width: 28px; height: 28px;
+    background: #1890ff;
+    border-radius: 6px;
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    font-weight: 700;
+  }
+  .header .user-area {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    color: #666;
+  }
+  .header .user-area .avatar {
+    width: 32px; height: 32px;
+    border-radius: 50%;
+    background: #1890ff;
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+  }
+  .header .user-area .logout {
+    color: #999;
+    cursor: pointer;
+    text-decoration: none;
+    margin-left: 8px;
+  }
+  .header .user-area .logout:hover { color: #1890ff; }
+
+  /* ===== 主体布局 ===== */
+  .layout {
+    display: flex;
+    height: calc(100vh - 60px);
+  }
+  /* 左侧导航 */
+  .sidebar {
+    width: 200px;
+    background: #fff;
+    border-right: 1px solid #e8e8e8;
+    flex-shrink: 0;
+    overflow-y: auto;
+    padding-top: 8px;
+  }
+  .menu-group { margin-bottom: 4px; }
+  .menu-item {
+    height: 44px;
+    line-height: 44px;
+    padding: 0 24px 0 20px;
+    color: #333;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 14px;
+    transition: all .2s;
+    text-decoration: none;
+  }
+  .menu-item:hover { background: #e6f7ff; color: #1890ff; }
+  .menu-item .arrow { font-size: 10px; color: #999; transition: transform .2s; }
+  .menu-item.open .arrow { transform: rotate(90deg); }
+  .menu-sub {
+    overflow: hidden;
+    background: #fafafa;
+  }
+  .menu-sub .menu-item {
+    padding-left: 40px;
+    height: 42px;
+    line-height: 42px;
+    font-size: 13px;
+    color: #666;
+    border-left: 3px solid transparent;
+  }
+  .menu-sub .menu-item.active {
+    color: #1890ff;
+    background: #e6f7ff;
+    border-left: 3px solid #1890ff;
+    font-weight: 500;
+  }
+  .menu-sub .menu-item:hover { color: #1890ff; background: #e6f7ff; }
+
+  /* ===== 右侧内容区 ===== */
+  .content {
+    flex: 1;
+    overflow-y: auto;
+    padding: 24px;
+  }
+  /* 面包屑 */
+  .breadcrumb {
+    color: #999;
+    font-size: 13px;
+    margin-bottom: 16px;
+  }
+  .breadcrumb .sep { margin: 0 6px; }
+
+  /* 按钮 */
+  .btn {
+    height: 32px;
+    padding: 0 16px;
+    border: none;
+    border-radius: 4px;
+    font-size: 14px;
+    cursor: pointer;
+    transition: all .2s;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    text-decoration: none;
+  }
+  .btn-primary { background: #1890ff; color: #fff; }
+  .btn-primary:hover { background: #40a9ff; }
+  .btn-default { background: #fff; color: #1890ff; border: 1px solid #1890ff; }
+  .btn-default:hover { color: #40a9ff; border-color: #40a9ff; }
+  .btn-text { color: #1890ff; background: transparent; padding: 0 6px; height: auto; font-size: 14px; }
+  .btn-text:hover { color: #40a9ff; }
+  .btn-text.danger { color: #ff4d4f; }
+  .btn-text.danger:hover { color: #ff7875; }
+
+  /* 表格 */
+  .table-wrap {
+    background: #fff;
+    border-radius: 4px;
+    overflow: hidden;
+  }
+  .table-bar {
+    padding: 16px 24px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid #f0f0f0;
+  }
+  .table-bar .title { font-size: 16px; font-weight: 500; }
+  .table-bar .total { color: #999; font-size: 13px; }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+  th {
+    background: #fafafa;
+    color: #666;
+    font-weight: 500;
+    text-align: left;
+    padding: 12px 16px;
+    font-size: 13px;
+    border-bottom: 1px solid #f0f0f0;
+    white-space: nowrap;
+  }
+  td {
+    padding: 14px 16px;
+    border-bottom: 1px solid #f0f0f0;
+    font-size: 14px;
+    vertical-align: middle;
+  }
+  tbody tr:nth-child(odd) { background: #fafafa; }
+  tbody tr:hover { background: #e6f7ff; }
+  .cat-logo {
+    width: 36px; height: 36px;
+    border-radius: 6px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+    font-size: 16px;
+    margin-right: 10px;
+    vertical-align: middle;
+  }
+  .row-input {
+    width: 56px;
+    height: 28px;
+    border: 1px solid #d9d9d9;
+    border-radius: 4px;
+    text-align: center;
+    font-size: 13px;
+    outline: none;
+  }
+  .row-input:focus { border-color: #1890ff; }
+
+  /* 开关组件 */
+  .switch {
+    width: 40px; height: 20px;
+    border-radius: 20px;
+    background: #ccc;
+    position: relative;
+    cursor: pointer;
+    transition: background .2s;
+    display: inline-block;
+    vertical-align: middle;
+  }
+  .switch::after {
+    content: '';
+    width: 16px; height: 16px;
+    border-radius: 50%;
+    background: #fff;
+    position: absolute;
+    top: 2px; left: 2px;
+    transition: left .2s;
+    box-shadow: 0 1px 3px rgba(0,0,0,.2);
+  }
+  .switch.on { background: #52c41a; }
+  .switch.on::after { left: 22px; }
+
+  /* ===== 弹窗 ===== */
+  .modal-mask {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.45);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 100;
+  }
+  .modal-mask.show { display: flex; }
+  .modal {
+    background: #fff;
+    border-radius: 8px;
+    width: 520px;
+    max-height: 88vh;
+    display: flex;
+    flex-direction: column;
+  }
+  .modal-header {
+    padding: 16px 24px;
+    border-bottom: 1px solid #f0f0f0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .modal-header .title { font-size: 16px; font-weight: 500; }
+  .modal-header .close { font-size: 18px; color: #999; cursor: pointer; line-height: 1; }
+  .modal-header .close:hover { color: #333; }
+  .modal-body {
+    padding: 24px;
+    overflow-y: auto;
+    flex: 1;
+  }
+  .modal-footer {
+    padding: 12px 24px;
+    border-top: 1px solid #f0f0f0;
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+  }
+  .form-item { margin-bottom: 18px; }
+  .form-item .label {
+    display: block;
+    margin-bottom: 6px;
+    color: #333;
+    font-size: 14px;
+  }
+  .form-item .label .req { color: #ff4d4f; margin-left: 2px; }
+  .input, .select {
+    height: 32px;
+    border: 1px solid #d9d9d9;
+    border-radius: 4px;
+    padding: 0 10px;
+    font-size: 14px;
+    color: #333;
+    background: #fff;
+    outline: none;
+    transition: border-color .2s;
+    width: 100%;
+  }
+  .input:focus, .select:focus { border-color: #1890ff; box-shadow: 0 0 0 2px rgba(24,144,255,.1); }
+  textarea.input {
+    height: 80px;
+    padding: 8px 10px;
+    resize: vertical;
+    line-height: 1.5;
+  }
+  .form-item .error { color: #ff4d4f; font-size: 12px; margin-top: 4px; display: none; }
+  .form-item.invalid .input, .form-item.invalid .select { border-color: #ff4d4f; }
+  .form-item.invalid .error { display: block; }
+  .upload-box {
+    width: 96px; height: 96px;
+    border: 1px dashed #d9d9d9;
+    border-radius: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #999;
+    font-size: 12px;
+    cursor: pointer;
+    background: #fafafa;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .upload-box:hover { border-color: #1890ff; color: #1890ff; }
+  .upload-box .plus { font-size: 24px; line-height: 1; }
+  .switch-label { display: flex; align-items: center; gap: 12px; height: 32px; }
+  .switch-label .hint { color: #999; font-size: 13px; }
+
+  /* 二次确认弹窗 */
+  .confirm-modal { width: 360px; }
+  .confirm-modal .modal-body { text-align: center; padding: 32px 24px 24px; }
+  .confirm-modal .icon-warn {
+    width: 48px; height: 48px;
+    margin: 0 auto 16px;
+    border-radius: 50%;
+    background: #fff7e6;
+    color: #faad14;
+    font-size: 28px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .confirm-modal .msg { font-size: 14px; color: #333; }
+
+  /* toast */
+  .toast {
+    position: fixed;
+    top: 80px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(0,0,0,.7);
+    color: #fff;
+    padding: 10px 20px;
+    border-radius: 4px;
+    font-size: 14px;
+    z-index: 200;
+    display: none;
+  }
+  .toast.show { display: block; }
+</style>
+</head>
+<body>
+
+<!-- 顶部标题栏 -->
+<div class="header">
+  <div class="logo">
+    <span class="icon">邻</span>
+    <span>邻鲜优选管理后台</span>
+  </div>
+  <div class="user-area">
+    <div class="avatar">陈</div>
+    <span>陈姐 · 管理员</span>
+    <a class="logout" href="javascript:;">退出登录</a>
+  </div>
+</div>
+
+<div class="layout">
+  <!-- 左侧导航 -->
+  <div class="sidebar">
+    <div class="menu-group">
+      <div class="menu-item open" onclick="toggleMenu(this)">
+        <span>商品</span>
+        <span class="arrow">▶</span>
+      </div>
+      <div class="menu-sub" style="display:block;">
+        <a class="menu-item" href="product-manage.html">商品管理</a>
+        <a class="menu-item active" href="category-manage.html">分类管理</a>
+      </div>
+    </div>
+    <div class="menu-group">
+      <div class="menu-item" onclick="toggleMenu(this)">
+        <span>订单</span>
+        <span class="arrow">▶</span>
+      </div>
+      <div class="menu-sub" style="display:none;">
+        <a class="menu-item" href="javascript:;">订单列表</a>
+      </div>
+    </div>
+    <div class="menu-group">
+      <div class="menu-item" onclick="toggleMenu(this)">
+        <span>账号</span>
+        <span class="arrow">▶</span>
+      </div>
+      <div class="menu-sub" style="display:none;">
+        <a class="menu-item" href="javascript:;">修改密码</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- 右侧内容区 -->
+  <div class="content">
+    <div class="breadcrumb">
+      <span>商品</span>
+      <span class="sep">/</span>
+      <span style="color:#1890ff;">分类管理</span>
+    </div>
+
+    <!-- 表格 -->
+    <div class="table-wrap">
+      <div class="table-bar">
+        <span class="title">分类列表</span>
+        <button class="btn btn-primary" onclick="openAddModal()">+ 添加分类</button>
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th style="width:120px;">排序</th>
+            <th>分类名称</th>
+            <th style="width:120px;">是否显示</th>
+            <th style="width:140px;">操作</th>
+          </tr>
+        </thead>
+        <tbody id="catTbody">
+          <!-- 分类行由JS渲染 -->
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- 添加/编辑分类弹窗 -->
+<div class="modal-mask" id="addModal">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="title" id="modalTitle">添加分类</span>
+      <span class="close" onclick="closeAddModal()">&times;</span>
+    </div>
+    <div class="modal-body">
+      <div class="form-item" id="f-name">
+        <label class="label">分类名称<span class="req">*</span></label>
+        <input class="input" placeholder="请输入分类名称" id="c-name">
+        <div class="error">该项为必填</div>
+      </div>
+      <div class="form-item">
+        <label class="label">分类logo</label>
+        <div class="upload-box" id="logoUpload" onclick="mockUploadLogo()">
+          <span class="plus">+</span>
+          <span>上传logo</span>
+        </div>
+      </div>
+      <div class="form-item">
+        <label class="label">分类排序</label>
+        <input class="input" type="number" placeholder="请输入排序值（数字越小越靠前）" id="c-sort" value="5">
+      </div>
+      <div class="form-item">
+        <label class="label">是否显示</label>
+        <div class="switch-label">
+          <span class="switch" id="c-show" onclick="toggleModalSwitch(this)"></span>
+          <span class="hint" id="c-show-hint">关闭（C端不展示该分类）</span>
+        </div>
+      </div>
+      <div class="form-item">
+        <label class="label">分类描述</label>
+        <textarea class="input" placeholder="请输入分类描述"></textarea>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-default" onclick="closeAddModal()">取消</button>
+      <button class="btn btn-primary" onclick="submitForm()">确定</button>
+    </div>
+  </div>
+</div>
+
+<!-- 二次确认弹窗 -->
+<div class="modal-mask" id="confirmModal">
+  <div class="modal confirm-modal">
+    <div class="modal-body">
+      <div class="icon-warn">!</div>
+      <div class="msg" id="confirmMsg">确定要删除该分类吗？</div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-default" onclick="closeConfirm()">取消</button>
+      <button class="btn btn-primary" id="confirmOkBtn">确定</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  // ===== 示例分类数据 =====
+  var categories = [
+    {id:1, name:'水果生鲜', sort:1, show:true,  color:'#ff4d4f', icon:'果', hasProduct:true},
+    {id:2, name:'食品粮油', sort:2, show:true,  color:'#faad14', icon:'粮', hasProduct:true},
+    {id:3, name:'特卖促销', sort:3, show:true,  color:'#cf1322', icon:'促', hasProduct:false},
+    {id:4, name:'进口水果', sort:4, show:true,  color:'#722ed1', icon:'进', hasProduct:true}
+  ];
+
+  function renderTable(){
+    var tbody = document.getElementById('catTbody');
+    tbody.innerHTML = '';
+    categories.forEach(function(c){
+      var tr = document.createElement('tr');
+      tr.innerHTML =
+        '<td><input class="row-input" type="number" value="'+c.sort+'" onblur="saveRow(this,'+c.id+')"></td>' +
+        '<td><span class="cat-logo" style="background:'+c.color+';">'+c.icon+'</span>'+c.name+'</td>' +
+        '<td><span class="switch '+(c.show?'on':'')+'" onclick="toggleShow(this,'+c.id+')"></span></td>' +
+        '<td><a class="btn-text" href="javascript:;" onclick="openAddModal('+c.id+')">修改</a><a class="btn-text danger" href="javascript:;" onclick="delCategory('+c.id+')">删除</a></td>';
+      tbody.appendChild(tr);
+    });
+  }
+  renderTable();
+
+  // 菜单展开收起
+  function toggleMenu(el){
+    el.classList.toggle('open');
+    var sub = el.nextElementSibling;
+    sub.style.display = sub.style.display === 'none' ? 'block' : 'none';
+  }
+
+  // 是否显示开关
+  function toggleShow(el, id){
+    var c = categories.find(function(x){return x.id===id;});
+    c.show = !c.show;
+    el.classList.toggle('on');
+    showToast(c.show ? '已开启显示，C端将展示该分类' : '已关闭显示，C端不再展示该分类');
+  }
+
+  // 行内排序保存
+  function saveRow(input, id){
+    var c = categories.find(function(x){return x.id===id;});
+    c.sort = input.value;
+    showToast('排序已保存');
+  }
+
+  // 添加/编辑弹窗
+  function openAddModal(id){
+    document.getElementById('addModal').classList.add('show');
+    document.getElementById('modalTitle').textContent = id ? '编辑分类' : '添加分类';
+    document.getElementById('f-name').classList.remove('invalid');
+    if(id){
+      var c = categories.find(function(x){return x.id===id;});
+      document.getElementById('c-name').value = c.name;
+      document.getElementById('c-sort').value = c.sort;
+      var sw = document.getElementById('c-show');
+      if(c.show){ sw.classList.add('on'); document.getElementById('c-show-hint').textContent='开启（C端展示该分类）'; }
+      else { sw.classList.remove('on'); document.getElementById('c-show-hint').textContent='关闭（C端不展示该分类）'; }
+    } else {
+      document.getElementById('c-name').value = '';
+      document.getElementById('c-sort').value = '5';
+      document.getElementById('c-show').classList.remove('on');
+      document.getElementById('c-show-hint').textContent='关闭（C端不展示该分类）';
+    }
+    // 重置logo上传
+    var logo = document.getElementById('logoUpload');
+    logo.innerHTML = '<span class="plus">+</span><span>上传logo</span>';
+    logo.classList.remove('uploaded');
+  }
+  function closeAddModal(){ document.getElementById('addModal').classList.remove('show'); }
+
+  // 弹窗内开关
+  function toggleModalSwitch(el){
+    el.classList.toggle('on');
+    var hint = document.getElementById('c-show-hint');
+    hint.textContent = el.classList.contains('on') ? '开启（C端展示该分类）' : '关闭（C端不展示该分类）';
+  }
+
+  // 表单提交校验
+  function submitForm(){
+    var name = document.getElementById('c-name').value.trim();
+    if(!name){
+      document.getElementById('f-name').classList.add('invalid');
+      return;
+    }
+    closeAddModal();
+    showToast('分类保存成功');
+  }
+
+  // 删除分类
+  function delCategory(id){
+    var c = categories.find(function(x){return x.id===id;});
+    if(c.hasProduct){
+      showToast('该分类下存在商品，请先移除或转移商品分类');
+      return;
+    }
+    document.getElementById('confirmMsg').textContent = '确定要删除「'+c.name+'」分类吗？';
+    document.getElementById('confirmModal').classList.add('show');
+    document.getElementById('confirmOkBtn').onclick = function(){
+      categories = categories.filter(function(x){return x.id!==id;});
+      renderTable();
+      closeConfirm();
+      showToast('删除成功');
+    };
+  }
+  function closeConfirm(){ document.getElementById('confirmModal').classList.remove('show'); }
+
+  // mock上传logo
+  function mockUploadLogo(){
+    var el = document.getElementById('logoUpload');
+    el.classList.add('uploaded');
+    el.innerHTML = '<span style="color:#52c41a;font-size:20px;">✓</span><span style="font-size:11px;color:#999;">已上传</span>';
+  }
+
+  // toast
+  var toastTimer;
+  function showToast(msg){
+    var t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ t.classList.remove('show'); }, 2000);
+  }
+
+  // 点击遮罩关闭弹窗
+  document.getElementById('addModal').addEventListener('click', function(e){
+    if(e.target === this) closeAddModal();
+  });
+  document.getElementById('confirmModal').addEventListener('click', function(e){
+    if(e.target === this) closeConfirm();
+  });
+</script>
+
+</body>
+</html>

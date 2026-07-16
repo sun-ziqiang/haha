@@ -1,0 +1,642 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>订单列表 - 邻鲜优选管理后台</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { height: 100%; }
+  body {
+    font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+    background: #f0f2f5;
+    font-size: 14px;
+    color: #333;
+  }
+
+  /* 整体布局 */
+  .layout {
+    display: flex;
+    height: 100vh;
+    overflow: hidden;
+  }
+
+  /* 左侧导航 */
+  .sidebar {
+    width: 200px;
+    background: #fff;
+    border-right: 1px solid #e8e8e8;
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+  }
+  .sidebar-logo {
+    height: 60px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-bottom: 1px solid #e8e8e8;
+    font-size: 16px;
+    font-weight: 600;
+    color: #1890ff;
+    letter-spacing: 1px;
+  }
+  .sidebar-logo span { margin-right: 6px; font-size: 22px; }
+  .menu { padding: 8px 0; flex: 1; }
+  .menu-item { }
+  .menu-title {
+    height: 44px;
+    line-height: 44px;
+    padding: 0 20px 0 24px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    color: #333;
+    font-size: 14px;
+    transition: all .2s;
+  }
+  .menu-title:hover { background: #f0f7ff; color: #1890ff; }
+  .menu-title .icon { margin-right: 10px; font-size: 16px; }
+  .menu-title .arrow { font-size: 12px; transition: transform .2s; color: #999; }
+  .menu-item.open .menu-title .arrow { transform: rotate(90deg); }
+  .submenu { display: none; }
+  .menu-item.open .submenu { display: block; }
+  .submenu-item {
+    height: 44px;
+    line-height: 44px;
+    padding-left: 56px;
+    color: #595959;
+    cursor: pointer;
+    border-left: 3px solid transparent;
+    transition: all .2s;
+    text-decoration: none;
+    display: block;
+  }
+  .submenu-item:hover { color: #1890ff; background: #f0f7ff; }
+  .submenu-item.active {
+    color: #1890ff;
+    border-left: 3px solid #1890ff;
+    background: #e6f7ff;
+    font-weight: 500;
+  }
+
+  /* 右侧主区域 */
+  .main {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  /* 顶部标题栏 */
+  .topbar {
+    height: 60px;
+    background: #fff;
+    border-bottom: 1px solid #e8e8e8;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 24px;
+    flex-shrink: 0;
+  }
+  .topbar-title { font-size: 18px; font-weight: 600; color: #1f1f1f; }
+  .topbar-right {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+  }
+  .admin-info {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: #333;
+  }
+  .admin-avatar {
+    width: 32px; height: 32px;
+    border-radius: 50%;
+    background: #1890ff;
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+  }
+  .logout-btn {
+    color: #595959;
+    cursor: pointer;
+    text-decoration: none;
+    font-size: 14px;
+  }
+  .logout-btn:hover { color: #1890ff; }
+
+  /* 内容区 */
+  .content {
+    flex: 1;
+    padding: 24px;
+    overflow-y: auto;
+  }
+  /* 面包屑 */
+  .breadcrumb {
+    color: #8c8c8c;
+    font-size: 13px;
+    margin-bottom: 16px;
+  }
+  .breadcrumb span { margin: 0 4px; }
+
+  /* 筛选栏 */
+  .filter-bar {
+    background: #fff;
+    border-radius: 4px;
+    padding: 20px 24px;
+    margin-bottom: 16px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    align-items: center;
+  }
+  .filter-item { display: flex; align-items: center; gap: 8px; }
+  .filter-item label { color: #595959; white-space: nowrap; }
+  .filter-item input, .filter-item select {
+    height: 32px;
+    border: 1px solid #d9d9d9;
+    border-radius: 4px;
+    padding: 0 12px;
+    font-size: 14px;
+    color: #333;
+    outline: none;
+    transition: border-color .2s;
+  }
+  .filter-item input { width: 200px; }
+  .filter-item select { width: 140px; }
+  .filter-item input:focus, .filter-item select:focus { border-color: #1890ff; }
+  .btn-search {
+    height: 32px;
+    padding: 0 20px;
+    background: #1890ff;
+    color: #fff;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 14px;
+    transition: background .2s;
+  }
+  .btn-search:hover { background: #40a9ff; }
+
+  /* 状态Tab */
+  .tabs {
+    background: #fff;
+    border-radius: 4px;
+    margin-bottom: 16px;
+    display: flex;
+    border-bottom: 1px solid #e8e8e8;
+  }
+  .tab {
+    padding: 12px 24px;
+    cursor: pointer;
+    color: #595959;
+    font-size: 14px;
+    border-bottom: 2px solid transparent;
+    transition: all .2s;
+  }
+  .tab:hover { color: #1890ff; }
+  .tab.active {
+    color: #1890ff;
+    border-bottom: 2px solid #1890ff;
+    font-weight: 500;
+  }
+
+  /* 订单卡片列表 */
+  .order-list { display: flex; flex-direction: column; gap: 12px; }
+  .order-card {
+    background: #fff;
+    border-radius: 4px;
+    overflow: hidden;
+    border: 1px solid #f0f0f0;
+  }
+  .order-card:hover { border-color: #d9d9d9; box-shadow: 0 2px 8px rgba(0,0,0,0.04); }
+  .order-top {
+    display: flex;
+    align-items: center;
+    padding: 16px 24px;
+    gap: 16px;
+  }
+  .goods-thumb {
+    width: 64px; height: 64px;
+    border-radius: 4px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 28px;
+  }
+  .goods-info { flex: 1; min-width: 0; }
+  .goods-name {
+    font-size: 15px;
+    font-weight: 500;
+    color: #1f1f1f;
+    margin-bottom: 6px;
+  }
+  .goods-meta {
+    color: #8c8c8c;
+    font-size: 13px;
+    display: flex;
+    gap: 20px;
+  }
+  .goods-meta .price { color: #ff4d4f; font-weight: 500; }
+  .order-amount {
+    text-align: right;
+    min-width: 120px;
+  }
+  .amount-label { font-size: 12px; color: #8c8c8c; }
+  .amount-value { font-size: 18px; font-weight: 600; color: #ff4d4f; }
+
+  .status-tag {
+    padding: 4px 12px;
+    border-radius: 12px;
+    font-size: 12px;
+    font-weight: 500;
+    white-space: nowrap;
+  }
+  .status-pending-pay { background: #f5f5f5; color: #8c8c8c; }
+  .status-pending-ship { background: #e6f7ff; color: #1890ff; }
+  .status-pending-verify { background: #fff7e6; color: #fa8c16; }
+  .status-pending-receive { background: #f6ffed; color: #52c41a; }
+  .status-completed { background: #f6ffed; color: #389e0d; }
+  .status-refunding { background: #fff1f0; color: #ff4d4f; }
+  .status-refunded { background: #fff1f0; color: #cf1322; }
+  .status-cancelled { background: #fff1f0; color: #cf1322; }
+
+  .view-link {
+    color: #1890ff;
+    text-decoration: none;
+    font-size: 14px;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+  .view-link:hover { text-decoration: underline; }
+
+  .order-bottom {
+    background: #fafafa;
+    padding: 10px 24px;
+    border-top: 1px solid #f0f0f0;
+    display: flex;
+    gap: 24px;
+    flex-wrap: wrap;
+    color: #8c8c8c;
+    font-size: 13px;
+  }
+  .order-bottom .item { display: flex; gap: 6px; }
+  .order-bottom .item .label { color: #bfbfbf; }
+
+  /* 弹窗 */
+  .modal-mask {
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: rgba(0,0,0,0.45);
+    display: none;
+    justify-content: center;
+    align-items: center;
+    z-index: 1000;
+  }
+  .modal-mask.show { display: flex; }
+  .modal {
+    background: #fff;
+    border-radius: 8px;
+    width: 420px;
+    overflow: hidden;
+  }
+  .modal-header {
+    padding: 16px 24px;
+    border-bottom: 1px solid #e8e8e8;
+    font-size: 16px;
+    font-weight: 600;
+  }
+  .modal-body {
+    padding: 24px;
+    color: #595959;
+    line-height: 1.6;
+  }
+  .modal-body textarea {
+    width: 100%;
+    height: 80px;
+    border: 1px solid #d9d9d9;
+    border-radius: 4px;
+    padding: 8px 12px;
+    resize: none;
+    outline: none;
+    margin-top: 8px;
+    font-family: inherit;
+    font-size: 14px;
+  }
+  .modal-body textarea:focus { border-color: #1890ff; }
+  .modal-footer {
+    padding: 12px 24px;
+    border-top: 1px solid #e8e8e8;
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+  }
+  .btn-cancel {
+    height: 32px;
+    padding: 0 16px;
+    background: #fff;
+    border: 1px solid #d9d9d9;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 14px;
+    color: #595959;
+  }
+  .btn-cancel:hover { border-color: #1890ff; color: #1890ff; }
+  .btn-confirm {
+    height: 32px;
+    padding: 0 16px;
+    background: #1890ff;
+    color: #fff;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 14px;
+  }
+  .btn-confirm:hover { background: #40a9ff; }
+  .btn-danger { background: #ff4d4f; }
+  .btn-danger:hover { background: #ff7875; }
+
+  /* toast */
+  .toast {
+    position: fixed;
+    top: 50%; left: 50%;
+    transform: translate(-50%,-50%);
+    background: rgba(0,0,0,0.75);
+    color: #fff;
+    padding: 12px 24px;
+    border-radius: 6px;
+    font-size: 14px;
+    z-index: 9999;
+    display: none;
+    max-width: 360px;
+    text-align: center;
+  }
+  .toast.show { display: block; }
+
+  .empty {
+    text-align: center;
+    padding: 60px 0;
+    color: #bfbfbf;
+    font-size: 14px;
+  }
+</style>
+</head>
+<body>
+<div class="layout">
+  <!-- 左侧导航 -->
+  <div class="sidebar">
+    <div class="sidebar-logo"><span>🥬</span>邻鲜优选</div>
+    <div class="menu">
+      <div class="menu-item" id="menu-goods">
+        <div class="menu-title" onclick="toggleMenu('menu-goods')">
+          <span><span class="icon">📦</span>商品</span>
+          <span class="arrow">▶</span>
+        </div>
+        <div class="submenu">
+          <a class="submenu-item" href="product-manage.html">商品管理</a>
+          <a class="submenu-item" href="category-manage.html">分类管理</a>
+        </div>
+      </div>
+      <div class="menu-item open" id="menu-order">
+        <div class="menu-title" onclick="toggleMenu('menu-order')">
+          <span><span class="icon">📋</span>订单</span>
+          <span class="arrow">▶</span>
+        </div>
+        <div class="submenu">
+          <a class="submenu-item active" href="order-list.html">订单列表</a>
+        </div>
+      </div>
+      <div class="menu-item" id="menu-account">
+        <div class="menu-title" onclick="toggleMenu('menu-account')">
+          <span><span class="icon">👤</span>账号</span>
+          <span class="arrow">▶</span>
+        </div>
+        <div class="submenu">
+          <a class="submenu-item" href="change-password.html">修改密码</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 右侧主区域 -->
+  <div class="main">
+    <!-- 顶部标题栏 -->
+    <div class="topbar">
+      <div class="topbar-title">邻鲜优选管理后台</div>
+      <div class="topbar-right">
+        <div class="admin-info">
+          <div class="admin-avatar">陈</div>
+          <span>陈姐</span>
+        </div>
+        <a class="logout-btn" href="login.html">退出登录</a>
+      </div>
+    </div>
+
+    <!-- 内容区 -->
+    <div class="content">
+      <div class="breadcrumb">订单 <span>/</span> 订单列表</div>
+
+      <!-- 筛选栏 -->
+      <div class="filter-bar">
+        <div class="filter-item">
+          <label>订单号：</label>
+          <input type="text" id="searchOrderNo" placeholder="请输入订单号">
+        </div>
+        <div class="filter-item">
+          <label>收货人：</label>
+          <input type="text" id="searchConsignee" placeholder="请输入收货人">
+        </div>
+        <div class="filter-item">
+          <label>订单状态：</label>
+          <select id="searchStatus">
+            <option value="">全部</option>
+            <option value="待付款">待付款</option>
+            <option value="待发货">待发货</option>
+            <option value="待核销">待核销</option>
+            <option value="待收货">待收货</option>
+            <option value="已完成">已完成</option>
+            <option value="退款中">退款中</option>
+            <option value="已退款">已退款</option>
+            <option value="已取消">已取消</option>
+          </select>
+        </div>
+        <button class="btn-search" onclick="searchOrders()">搜索</button>
+      </div>
+
+      <!-- 状态Tab -->
+      <div class="tabs" id="statusTabs">
+        <div class="tab active" data-tab="全部" onclick="switchTab(this)">全部</div>
+        <div class="tab" data-tab="待付款" onclick="switchTab(this)">待付款</div>
+        <div class="tab" data-tab="待发货" onclick="switchTab(this)">待发货</div>
+        <div class="tab" data-tab="待核销" onclick="switchTab(this)">待核销</div>
+        <div class="tab" data-tab="已删除" onclick="switchTab(this)">已删除</div>
+      </div>
+
+      <!-- 订单卡片列表 -->
+      <div class="order-list" id="orderList"></div>
+    </div>
+  </div>
+</div>
+
+<!-- 操作确认弹窗 -->
+<div class="modal-mask" id="modalMask">
+  <div class="modal">
+    <div class="modal-header" id="modalTitle">提示</div>
+    <div class="modal-body" id="modalBody"></div>
+    <div class="modal-footer" id="modalFooter"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  // 订单数据
+  var orders = [
+    {
+      id: 'DD20260716001', status: '待付款', name: '新疆阿克苏苹果5斤', thumb: '#ff6b6b', icon: '🍎',
+      originPrice: '¥39.90', qty: 1, amount: '29.90',
+      time: '2026-07-16 09:15:22', consignee: '张小明', phone: '138xxxx1234', store: '配送'
+    },
+    {
+      id: 'DD20260716002', status: '待发货', name: '海南金钻凤梨1个', thumb: '#ffd93d', icon: '🍍',
+      originPrice: '¥49.90', qty: 1, amount: '39.90',
+      time: '2026-07-16 10:32:08', consignee: '李大红', phone: '139xxxx5678', store: '配送'
+    },
+    {
+      id: 'DD20260716003', status: '待核销', name: '山东烟台红富士10斤', thumb: '#ff9f43', icon: '🍎',
+      originPrice: '¥55.00', qty: 1, amount: '45.00',
+      time: '2026-07-16 11:05:41', consignee: '王芳', phone: '137xxxx9012', store: '社区便利店A'
+    },
+    {
+      id: 'DD20260716004', status: '待收货', name: '智利车厘子2J 2斤', thumb: '#c44569', icon: '🍒',
+      originPrice: '¥119.90', qty: 1, amount: '99.90',
+      time: '2026-07-15 14:22:30', consignee: '张小明', phone: '138xxxx1234', store: '配送'
+    },
+    {
+      id: 'DD20260716005', status: '已完成', name: '云南蓝莓4盒', thumb: '#5f27cd', icon: '🫐',
+      originPrice: '¥69.90', qty: 1, amount: '59.90',
+      time: '2026-07-14 16:40:12', consignee: '刘洋', phone: '135xxxx3456', store: '社区便利店B'
+    },
+    {
+      id: 'DD20260716006', status: '退款中', name: '广西百香果3斤', thumb: '#ee5a24', icon: '🍈',
+      originPrice: '¥42.00', qty: 1, amount: '35.00',
+      time: '2026-07-14 09:18:55', consignee: '陈静', phone: '136xxxx7890', store: '配送'
+    },
+    {
+      id: 'DD20260716007', status: '已退款', name: '新疆哈密瓜1个', thumb: '#feca57', icon: '🍈',
+      originPrice: '¥30.00', qty: 1, amount: '25.00',
+      time: '2026-07-13 15:30:20', consignee: '赵伟', phone: '133xxxx4567', store: '配送'
+    },
+    {
+      id: 'DD20260716008', status: '已取消', name: '泰国山竹2斤', thumb: '#a55eea', icon: '🍇',
+      originPrice: '¥79.90', qty: 1, amount: '69.90',
+      time: '2026-07-13 10:12:45', consignee: '孙丽', phone: '131xxxx6789', store: '配送'
+    }
+  ];
+
+  var statusClassMap = {
+    '待付款': 'status-pending-pay',
+    '待发货': 'status-pending-ship',
+    '待核销': 'status-pending-verify',
+    '待收货': 'status-pending-receive',
+    '已完成': 'status-completed',
+    '退款中': 'status-refunding',
+    '已退款': 'status-refunded',
+    '已取消': 'status-cancelled'
+  };
+
+  var currentTab = '全部';
+
+  function toggleMenu(id){
+    var el = document.getElementById(id);
+    el.classList.toggle('open');
+  }
+
+  function showToast(msg){
+    var t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    setTimeout(function(){ t.classList.remove('show'); }, 2000);
+  }
+
+  function renderList(list){
+    var container = document.getElementById('orderList');
+    if(list.length === 0){
+      container.innerHTML = '<div class="empty">暂无符合条件的订单</div>';
+      return;
+    }
+    var html = '';
+    list.forEach(function(o){
+      html += '<div class="order-card">' +
+        '<div class="order-top">' +
+          '<div class="goods-thumb" style="background:' + o.thumb + '">' + o.icon + '</div>' +
+          '<div class="goods-info">' +
+            '<div class="goods-name">' + o.name + '</div>' +
+            '<div class="goods-meta">' +
+              '<span>原价：' + o.originPrice + '</span>' +
+              '<span>数量：x' + o.qty + '</span>' +
+              '<span class="price">实付：¥' + o.amount + '</span>' +
+            '</div>' +
+          '</div>' +
+          '<div class="order-amount">' +
+            '<div class="amount-label">实付金额</div>' +
+            '<div class="amount-value">¥' + o.amount + '</div>' +
+          '</div>' +
+          '<span class="status-tag ' + (statusClassMap[o.status]||'') + '">' + o.status + '</span>' +
+          '<a class="view-link" href="order-detail.html?id=' + o.id + '">查看</a>' +
+        '</div>' +
+        '<div class="order-bottom">' +
+          '<div class="item"><span class="label">订单号：</span>' + o.id + '</div>' +
+          '<div class="item"><span class="label">下单时间：</span>' + o.time + '</div>' +
+          '<div class="item"><span class="label">收货人：</span>' + o.consignee + '</div>' +
+          '<div class="item"><span class="label">手机：</span>' + o.phone + '</div>' +
+          '<div class="item"><span class="label">取货门店：</span>' + o.store + '</div>' +
+        '</div>' +
+      '</div>';
+    });
+    container.innerHTML = html;
+  }
+
+  function getFilteredOrders(){
+    var orderNo = document.getElementById('searchOrderNo').value.trim();
+    var consignee = document.getElementById('searchConsignee').value.trim();
+    var statusVal = document.getElementById('searchStatus').value;
+
+    return orders.filter(function(o){
+      // Tab筛选
+      if(currentTab === '已删除'){
+        return false; // 演示无已删除订单
+      }
+      if(currentTab !== '全部' && o.status !== currentTab) return false;
+      // 搜索筛选
+      if(orderNo && o.id.indexOf(orderNo) === -1) return false;
+      if(consignee && o.consignee.indexOf(consignee) === -1) return false;
+      if(statusVal && o.status !== statusVal) return false;
+      return true;
+    });
+  }
+
+  function switchTab(el){
+    var tabs = document.querySelectorAll('.tab');
+    tabs.forEach(function(t){ t.classList.remove('active'); });
+    el.classList.add('active');
+    currentTab = el.getAttribute('data-tab');
+    renderList(getFilteredOrders());
+  }
+
+  function searchOrders(){
+    renderList(getFilteredOrders());
+    showToast('搜索完成');
+  }
+
+  // 初始渲染
+  renderList(orders);
+</script>
+</body>
+</html>

@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>邻鲜优选 - 分类</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+    background: #e0e0e0;
+    display: flex;
+    justify-content: center;
+    min-height: 100vh;
+    padding: 20px 0;
+  }
+  .phone {
+    width: 375px;
+    min-height: 667px;
+    background: #f5f5f5;
+    box-shadow: 0 8px 30px rgba(0,0,0,0.2);
+    border-radius: 20px;
+    overflow: hidden;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+  }
+  .navbar {
+    height: 44px;
+    background: #07c160;
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 17px;
+    font-weight: 600;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    flex-shrink: 0;
+  }
+  .content { flex: 1; overflow-y: auto; padding-bottom: 60px; }
+  /* 分类Tab条 */
+  .tab-bar {
+    display: flex;
+    background: #fff;
+    padding: 0 4px;
+    overflow-x: auto;
+    border-bottom: 1px solid #f0f0f0;
+    flex-shrink: 0;
+  }
+  .tab-bar::-webkit-scrollbar { display: none; }
+  .tab-item {
+    flex-shrink: 0;
+    padding: 12px 14px;
+    font-size: 14px;
+    color: #666;
+    position: relative;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .tab-item.active {
+    color: #07c160;
+    font-weight: 600;
+  }
+  .tab-item.active::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 20px;
+    height: 3px;
+    background: #07c160;
+    border-radius: 2px;
+  }
+  /* 商品列表 */
+  .product-list { padding: 12px; display: flex; flex-direction: column; gap: 12px; }
+  .product-card {
+    background: #fff;
+    border-radius: 8px;
+    overflow: hidden;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+    display: flex;
+    padding: 12px;
+    gap: 12px;
+    position: relative;
+    cursor: pointer;
+  }
+  .product-img {
+    width: 100px; height: 100px;
+    border-radius: 6px;
+    flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    color: rgba(255,255,255,0.8); font-size: 11px;
+    position: relative;
+  }
+  .sold-out-tag {
+    position: absolute;
+    top: 0; right: 0;
+    background: rgba(0,0,0,0.6);
+    color: #fff;
+    font-size: 10px;
+    padding: 2px 6px;
+    border-radius: 0 6px 0 6px;
+  }
+  .product-info { flex: 1; display: flex; flex-direction: column; justify-content: space-between; }
+  .product-title {
+    font-size: 14px; color: #333; line-height: 1.4;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .product-desc { font-size: 11px; color: #999; margin-top: 4px; }
+  .product-bottom { display: flex; align-items: flex-end; justify-content: space-between; margin-top: 8px; }
+  .product-price { color: #ff4444; font-size: 18px; font-weight: 700; }
+  .product-price small { font-size: 12px; }
+  .product-sales { font-size: 11px; color: #999; margin-left: 6px; }
+  .btn-buy {
+    background: #07c160; color: #fff;
+    border: none; padding: 6px 14px;
+    border-radius: 22px; font-size: 12px;
+    cursor: pointer;
+  }
+  .btn-buy.disabled {
+    background: #ccc; color: #fff; cursor: not-allowed;
+  }
+  .empty-tip {
+    text-align: center;
+    padding: 60px 0;
+    color: #999;
+    font-size: 14px;
+  }
+  /* 底部导航 */
+  .tabbar {
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    height: 50px;
+    background: #fff;
+    border-top: 1px solid #eee;
+    display: flex;
+    box-shadow: 0 -1px 4px rgba(0,0,0,0.06);
+  }
+  .tabbar a {
+    flex: 1; display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    text-decoration: none; color: #999;
+    font-size: 10px; gap: 2px;
+  }
+  .tabbar a .icon { font-size: 20px; }
+  .tabbar a.active { color: #07c160; }
+</style>
+</head>
+<body>
+<div class="phone">
+  <div class="navbar">分类</div>
+  <div class="content">
+    <!-- 分类Tab -->
+    <div class="tab-bar" id="tabBar">
+      <div class="tab-item active" data-cat="all">全部</div>
+      <div class="tab-item" data-cat="fruit">水果生鲜</div>
+      <div class="tab-item" data-cat="grain">粮食粮油</div>
+      <div class="tab-item" data-cat="sale">特卖促销</div>
+      <div class="tab-item" data-cat="import">进口水果</div>
+    </div>
+
+    <div class="product-list" id="productList"></div>
+  </div>
+
+  <div class="tabbar">
+    <a href="home.html" class="active">
+      <span class="icon">🏠</span><span>首页</span>
+    </a>
+    <a href="hot-list.html">
+      <span class="icon">🔥</span><span>热榜</span>
+    </a>
+    <a href="my.html">
+      <span class="icon">👤</span><span>我的</span>
+    </a>
+  </div>
+</div>
+
+<script>
+  const products = {
+    all: [
+      { title: '阿克苏冰糖心苹果 当季新鲜水果脆甜多汁', desc: '5斤装 · 现摘现发', price: '29.9', sales: '已售1280', color: 'linear-gradient(135deg,#ff9a56,#ff6a88)', soldOut: false },
+      { title: '海南金煌芒果 大果5斤装 新鲜热带水果', desc: '单果400g+ · 香甜细腻', price: '39.9', sales: '已售860', color: 'linear-gradient(135deg,#ffd200,#f7971e)', soldOut: false },
+      { title: '智利车厘子 JJ级大果 原箱进口新鲜直达', desc: '2斤原箱 · 顺丰冷链', price: '89.9', sales: '已售3260', color: 'linear-gradient(135deg,#a8a8a8,#6b6b6b)', soldOut: true },
+      { title: '五常稻花香大米 东北新米10斤装', desc: '当季新米 · 软糯香甜', price: '49.9', sales: '已售680', color: 'linear-gradient(135deg,#f0e6c0,#d4b860)', soldOut: false },
+      { title: '越南红心火龙果 大果3斤装 新鲜应季', desc: '单果350g+ · 饱满多汁', price: '25.9', sales: '已售542', color: 'linear-gradient(135deg,#36d1dc,#5b86e5)', soldOut: false },
+      { title: '限时特卖·陕西徐香猕猴桃 绿心整箱15个', desc: '软糯香甜 · 维C之王', price: '32.9', sales: '已售720', color: 'linear-gradient(135deg,#ff6a88,#ff9a56)', soldOut: false },
+      { title: '泰国金枕榴莲 整果A果 新鲜进口冷冻直达', desc: '约3-4斤/个 · 果肉饱满', price: '129.0', sales: '已售456', color: 'linear-gradient(135deg,#5b86e5,#36d1dc)', soldOut: false },
+      { title: '金龙鱼食用调和油 5L桶装', desc: '非转基因 · 家用大桶', price: '59.9', sales: '已售320', color: 'linear-gradient(135deg,#fff3a0,#e6c200)', soldOut: false }
+    ],
+    fruit: [
+      { title: '阿克苏冰糖心苹果 当季新鲜水果脆甜多汁', desc: '5斤装 · 现摘现发', price: '29.9', sales: '已售1280', color: 'linear-gradient(135deg,#ff9a56,#ff6a88)', soldOut: false },
+      { title: '海南金煌芒果 大果5斤装 新鲜热带水果', desc: '单果400g+ · 香甜细腻', price: '39.9', sales: '已售860', color: 'linear-gradient(135deg,#ffd200,#f7971e)', soldOut: false },
+      { title: '越南红心火龙果 大果3斤装 新鲜应季', desc: '单果350g+ · 饱满多汁', price: '25.9', sales: '已售542', color: 'linear-gradient(135deg,#36d1dc,#5b86e5)', soldOut: false },
+      { title: '广西沃柑 新鲜柑橘水果 皮薄多汁5斤装', desc: '产地直发 · 甜蜜上市', price: '19.9', sales: '已售980', color: 'linear-gradient(135deg,#f7971e,#ffd200)', soldOut: false },
+      { title: '陕西徐香猕猴桃 绿心奇异果 整箱15个装', desc: '软糯香甜 · 维C之王', price: '32.9', sales: '已售720', color: 'linear-gradient(135deg,#ff6a88,#ff9a56)', soldOut: false }
+    ],
+    grain: [
+      { title: '五常稻花香大米 东北新米10斤装', desc: '当季新米 · 软糯香甜', price: '49.9', sales: '已售680', color: 'linear-gradient(135deg,#f0e6c0,#d4b860)', soldOut: false },
+      { title: '金龙鱼食用调和油 5L桶装', desc: '非转基因 · 家用大桶', price: '59.9', sales: '已售320', color: 'linear-gradient(135deg,#fff3a0,#e6c200)', soldOut: false },
+      { title: '东北珍珠米 圆粒糯米5斤装', desc: '颗粒饱满 · 煮粥佳品', price: '24.9', sales: '已售210', color: 'linear-gradient(135deg,#e6d8a0,#c8a850)', soldOut: false }
+    ],
+    sale: [
+      { title: '限时特卖·陕西徐香猕猴桃 绿心整箱15个', desc: '软糯香甜 · 维C之王', price: '32.9', sales: '已售720', color: 'linear-gradient(135deg,#ff6a88,#ff9a56)', soldOut: false },
+      { title: '限时特卖·海南贵妃芒 小果5斤装 当季新鲜', desc: '核薄肉厚 · 清甜可口', price: '22.9', sales: '已售410', color: 'linear-gradient(135deg,#ffd200,#f7971e)', soldOut: false },
+      { title: '智利车厘子 JJ级大果 原箱进口新鲜直达', desc: '2斤原箱 · 顺丰冷链', price: '89.9', sales: '已售3260', color: 'linear-gradient(135deg,#a8a8a8,#6b6b6b)', soldOut: true }
+    ],
+    import: [
+      { title: '智利车厘子 JJ级大果 原箱进口新鲜直达', desc: '2斤原箱 · 顺丰冷链', price: '89.9', sales: '已售3260', color: 'linear-gradient(135deg,#a8a8a8,#6b6b6b)', soldOut: true },
+      { title: '泰国金枕榴莲 整果A果 新鲜进口冷冻直达', desc: '约3-4斤/个 · 果肉饱满', price: '129.0', sales: '已售456', color: 'linear-gradient(135deg,#5b86e5,#36d1dc)', soldOut: false },
+      { title: '新西兰佳沛阳光金奇异果 礼盒装8个', desc: '进口金果 · 香甜软糯', price: '69.9', sales: '已售380', color: 'linear-gradient(135deg,#c0d060,#80a030)', soldOut: false }
+    ]
+  };
+
+  const productList = document.getElementById('productList');
+  const tabBar = document.getElementById('tabBar');
+
+  function renderProducts(cat) {
+    const list = products[cat] || [];
+    if (list.length === 0) {
+      productList.innerHTML = '<div class="empty-tip">该分类暂无商品</div>';
+      return;
+    }
+    productList.innerHTML = list.map(p => `
+      <div class="product-card">
+        <div class="product-img" style="background:${p.color};">
+          商品图
+          ${p.soldOut ? '<span class="sold-out-tag">已售完</span>' : ''}
+        </div>
+        <div class="product-info">
+          <div>
+            <div class="product-title">${p.title}</div>
+            <div class="product-desc">${p.desc}</div>
+          </div>
+          <div class="product-bottom">
+            <div>
+              <span class="product-price">¥<small>${p.price}</small></span>
+              <span class="product-sales">${p.sales}</span>
+            </div>
+            <button class="btn-buy ${p.soldOut ? 'disabled' : ''}" ${p.soldOut ? 'disabled' : ''}>${p.soldOut ? '已抢光' : '去购买'}</button>
+          </div>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  tabBar.addEventListener('click', function(e) {
+    const item = e.target.closest('.tab-item');
+    if (!item) return;
+    document.querySelectorAll('.tab-item').forEach(t => t.classList.remove('active'));
+    item.classList.add('active');
+    renderProducts(item.dataset.cat);
+  });
+
+  renderProducts('all');
+</script>
+</body>
+</html>

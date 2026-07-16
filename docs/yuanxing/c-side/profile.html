@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>个人资料 - 邻鲜优选</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body {
+    background: #dcdcdc;
+    font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    padding: 20px 0;
+  }
+  .phone {
+    width: 375px;
+    min-height: 667px;
+    background: #f5f5f5;
+    border-radius: 20px;
+    overflow: hidden;
+    box-shadow: 0 12px 40px rgba(0,0,0,0.25);
+    position: relative;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* 顶部导航栏 */
+  .nav-bar {
+    height: 44px;
+    background: #07c160;
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    flex-shrink: 0;
+  }
+  .nav-back {
+    position: absolute;
+    left: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 28px; height: 28px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+    cursor: pointer;
+  }
+  .nav-back svg { width: 24px; height: 24px; }
+  .nav-title {
+    font-size: 17px;
+    font-weight: 500;
+  }
+
+  /* 内容区 */
+  .content {
+    flex: 1;
+    padding: 12px 0 0;
+    overflow-y: auto;
+  }
+
+  .card {
+    background: #fff;
+    border-radius: 8px;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+    margin: 0 12px 12px;
+    overflow: hidden;
+  }
+
+  .list-item {
+    display: flex;
+    align-items: center;
+    padding: 14px 16px;
+    border-bottom: 1px solid #f0f0f0;
+    min-height: 56px;
+  }
+  .list-item:last-child { border-bottom: none; }
+  .item-label {
+    font-size: 15px;
+    color: #333;
+    flex-shrink: 0;
+    width: 80px;
+  }
+  .item-value {
+    flex: 1;
+    font-size: 15px;
+    color: #999;
+    text-align: right;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+  }
+  .item-value.dark { color: #333; }
+  .arrow {
+    margin-left: 8px;
+    color: #ccc;
+    width: 8px; height: 14px;
+  }
+  .arrow svg { width: 8px; height: 14px; }
+
+  /* 头像 */
+  .avatar-row .item-value { justify-content: flex-end; }
+  .avatar {
+    width: 48px; height: 48px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #07c160, #0fa574);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+    font-size: 22px;
+    overflow: hidden;
+  }
+
+  /* 昵称输入 */
+  .nickname-input {
+    flex: 1;
+    border: none;
+    text-align: right;
+    font-size: 15px;
+    color: #333;
+    outline: none;
+    background: transparent;
+  }
+  .nickname-input::placeholder { color: #bbb; }
+
+  /* 性别选择 */
+  .gender-group {
+    display: flex;
+    gap: 8px;
+  }
+  .gender-opt {
+    padding: 6px 18px;
+    border: 1px solid #ddd;
+    border-radius: 16px;
+    font-size: 13px;
+    color: #666;
+    cursor: pointer;
+    background: #fff;
+    transition: all .2s;
+  }
+  .gender-opt.active {
+    background: #07c160;
+    color: #fff;
+    border-color: #07c160;
+  }
+
+  .bind-status {
+    font-size: 13px;
+    color: #ff9800;
+  }
+  .bind-status.bound { color: #999; }
+
+  .section-title {
+    font-size: 12px;
+    color: #999;
+    padding: 8px 20px 6px;
+  }
+
+  /* 底部按钮 */
+  .btn-wrap {
+    padding: 20px 12px 24px;
+  }
+  .btn-primary {
+    width: 100%;
+    height: 46px;
+    background: #07c160;
+    color: #fff;
+    border: none;
+    border-radius: 23px;
+    font-size: 16px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: opacity .2s;
+  }
+  .btn-primary:active { opacity: 0.85; }
+
+  /* toast */
+  .toast {
+    position: fixed;
+    top: 50%; left: 50%;
+    transform: translate(-50%,-50%);
+    background: rgba(0,0,0,0.75);
+    color: #fff;
+    padding: 12px 24px;
+    border-radius: 8px;
+    font-size: 14px;
+    z-index: 999;
+    display: none;
+    max-width: 260px;
+    text-align: center;
+  }
+  .toast.show { display: block; }
+</style>
+</head>
+<body>
+<div class="phone">
+  <!-- 顶部导航栏 -->
+  <div class="nav-bar">
+    <div class="nav-back" onclick="history.back()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+        <polyline points="15 18 9 12 15 6"/>
+      </svg>
+    </div>
+    <div class="nav-title">个人资料</div>
+  </div>
+
+  <div class="content">
+    <!-- 基本信息 -->
+    <div class="section-title">基本信息</div>
+    <div class="card">
+      <div class="list-item avatar-row">
+        <div class="item-label">头像</div>
+        <div class="item-value">
+          <div class="avatar">🥬</div>
+          <span class="arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg></span>
+        </div>
+      </div>
+      <div class="list-item">
+        <div class="item-label">昵称</div>
+        <input type="text" class="nickname-input" id="nickname" value="新鲜小达人" placeholder="请输入昵称">
+      </div>
+      <div class="list-item">
+        <div class="item-label">性别</div>
+        <div class="item-value">
+          <div class="gender-group">
+            <div class="gender-opt active" data-val="male">男</div>
+            <div class="gender-opt" data-val="female">女</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 绑定信息 -->
+    <div class="section-title">绑定信息</div>
+    <div class="card">
+      <div class="list-item" id="nameRow">
+        <div class="item-label">姓名</div>
+        <div class="item-value">
+          <span class="bind-status">未绑定</span>
+          <span class="arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg></span>
+        </div>
+      </div>
+      <div class="list-item" id="phoneRow">
+        <div class="item-label">手机号</div>
+        <div class="item-value">
+          <span class="bind-status bound">138****8000</span>
+          <span class="arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg></span>
+        </div>
+      </div>
+    </div>
+
+    <div class="btn-wrap">
+      <button class="btn-primary" id="updateBtn">更新信息</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  // 性别选择
+  var genderOpts = document.querySelectorAll('.gender-opt');
+  genderOpts.forEach(function(opt){
+    opt.addEventListener('click', function(){
+      genderOpts.forEach(function(o){ o.classList.remove('active'); });
+      opt.classList.add('active');
+    });
+  });
+
+  // 姓名行点击 -> 跳转绑定子页面（模拟）
+  document.getElementById('nameRow').addEventListener('click', function(){
+    showToast('跳转姓名绑定页（原型演示）');
+  });
+
+  // 手机号行点击 -> 跳转绑定子页面（模拟）
+  document.getElementById('phoneRow').addEventListener('click', function(){
+    showToast('跳转手机号绑定页（原型演示）');
+  });
+
+  // 更新信息
+  document.getElementById('updateBtn').addEventListener('click', function(){
+    var nick = document.getElementById('nickname').value.trim();
+    if(!nick){
+      showToast('请输入昵称');
+      return;
+    }
+    showToast('更新成功');
+  });
+
+  function showToast(msg){
+    var t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    setTimeout(function(){ t.classList.remove('show'); }, 2000);
+  }
+</script>
+</body>
+</html>
