@@ -26,6 +26,10 @@ public class ApiResponse<T> implements Serializable {
         return new ApiResponse<>(0, "success", data);
     }
 
+    public static <T> ApiResponse<T> error(int code, String message) {
+        return new ApiResponse<>(code, message, null);
+    }
+
     public int getCode() {
         return code;
     }

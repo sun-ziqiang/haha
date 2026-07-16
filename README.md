@@ -12,8 +12,9 @@ STORE_PROJECT_2/
 ├── backend/              # 后端 Spring Boot 2.7.18 工程（:8080）
 │   └── src/main/java/com/linxian/
 │       ├── LinxianApplication.java   # 启动类
-│       ├── config/        # 全局配置（CORS）
-│       ├── common/        # 公共能力（统一响应体）
+│       ├── config/        # 全局配置（CORS、拦截器注册）
+│       ├── common/        # 公共能力（统一响应体/错误码/异常/JWT/拦截器）
+│       ├── user/          # C 端用户模块（注册/登录/资料）
 │       └── demo/          # 连通性 Demo（实体/Repo/Service/Controller）
 ├── frontend/
 │   ├── web/              # C 端 H5 前台（Vue3 + Vant，:5173）
@@ -71,7 +72,18 @@ cd backend
 mvn spring-boot:run
 ```
 
+> 本机虚拟内存偏小，若启动报 `Could not reserve enough space for object heap`，
+> 请限制堆内存：`set MAVEN_OPTS=-Xmx512m -Xms128m -XX:MaxMetaspaceSize=128m` 后再启动。
+
 启动成功标志：日志出现 `Started LinxianApplication in x seconds`。
+
+### 2.1 一键启动（推荐）
+
+仓库根目录提供 `start-dev.cmd`（Windows 版 "Tmux Runbook"），一次打开后端/C 端/B 端三个窗口：
+
+```cmd
+start-dev.cmd
+```
 
 健康检查验证：
 
@@ -136,6 +148,10 @@ cd frontend/admin && npm run build
 ## 后续迭代约定
 
 - 后端业务模块按 `account / product / order / payment` 等包名扩展，遵循 Controller → Service → Repository 三层分层
-- JPA `ddl-auto` 业务开发时改为 `update` 并引入 Flyway 管理迁移
+- 统一响应体 `ApiResponse<T>{code,message,data}`，错误码见 `common/ResultCode.java`；全局异常统一处理
+- 认证：C 端用户模块已实现注册/登录/资料（`/api/c/auth/*`、`/api/c/user/*`），JWT 角色隔离，拦截器校验登录态
+- 数据库迁移脚本已就绪（`backend/src/main/resources/db/migration/V1__init_schema.sql`、`V2__demo_data.sql`）。
+  当前因本地 MySQL 8.0.45 与 Flyway 版本识别兼容问题，**暂以 `ddl-auto: update` 运行**；待 Flyway 与驱动版本对齐后切换为
+  `ddl-auto: none` + `spring.flyway.enabled: true`（配置已预留）
 - 引入 Redis（Token/库存预扣/延时队列）与 Knife4j（接口文档）
-- 参见 `docs/03-技术方案.md`
+- 功能点拆分与验收见 `docs/功能点Ready文档.md`，参见 `docs/03-技术方案.md`

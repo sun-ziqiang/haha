@@ -11,19 +11,33 @@ spring:
     driver-class-name: com.mysql.cj.jdbc.Driver
   jpa:
     hibernate:
-      # 骨架阶段每次重启重建表；业务开发时改为 update + 引入 Flyway 管理迁移
-      ddl-auto: create
+      # 业务开发阶段：update 模式由 JPA 维护表结构（Flyway 因本地 MySQL 8.0.45 版本识别
+      # 兼容问题暂未启用，迁移脚本与配置已就绪，版本对齐后可切换为 ddl-auto: none + Flyway）
+      ddl-auto: update
     show-sql: true
     properties:
       hibernate:
         format_sql: true
         dialect: org.hibernate.dialect.MySQL8Dialect
-    # Spring Boot 2.5+ 必须，确保 data.sql 在 Hibernate 建表后执行
-    defer-datasource-initialization: true
   sql:
     init:
-      mode: always
-      encoding: UTF-8
+      mode: never
+  flyway:
+    # 迁移脚本与显式连接配置已就绪（见 db/migration/V1__*.sql），
+    # 待 Flyway 与 MySQL 8.0.45 驱动版本对齐后，将 enabled 改为 true 并把 ddl-auto 改回 none。
+    enabled: false
+    url: jdbc:mysql://localhost:3306/linxian_shop?useUnicode=true&characterEncoding=utf-8&useSSL=false&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true
+    user: linxian
+    password: linxian123
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    baseline-on-migrate: true
+    baseline-version: 0
+    locations: classpath:db/migration
+
+jwt:
+  secret: linxian-secret-key-2026-need-change-in-prod-please-use-long-random
+  expiration-c: 604800   # C 端 7 天（秒）
+  expiration-b: 7200     # B 端 2 小时（秒）
 
 management:
   endpoints:
